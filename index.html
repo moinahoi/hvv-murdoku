@@ -1,0 +1,3714 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Murdoku Hamburg · ÖPNV &amp; Ticketing</title>
+  <style>
+    :root {
+      --ink: #1e1e1e;
+      --muted: #5a5f66;
+      --bg: #f5f5f2;
+      --panel: #ffffff;
+      --shadow: 3px 3px 0 rgba(30, 30, 30, 0.22);
+      --shadow-sm: 2px 2px 0 rgba(30, 30, 30, 0.18);
+      --accent: #e10019; /* HVV / Hochbahn Rot */
+      --accent-blue: #005b9f; /* HVV Blau */
+      --radius: 10px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-script: "Bradley Hand", "Segoe Script", "Chalkboard SE", "Marker Felt", "Comic Sans MS", cursive;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= HEADER ================= */
+    .topbar {
+      background: var(--panel);
+      border-bottom: 2.5px solid var(--ink);
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .scene-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: #f0f1ee;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .tab-btn:hover { background: #e6e8e2; }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+      transform: translate(-1px, -1px);
+    }
+
+    .diff-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      display: inline-block;
+    }
+    .diff-easy { background: #52c46b; }
+    .diff-medium { background: #f2b73b; }
+    .diff-hard { background: #e34242; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      background: var(--panel);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #efefea;
+      transform: translate(-1px, -1px);
+    }
+    .btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: none; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #004a82; }
+
+    .btn-active-mode {
+      background: #ffe169;
+    }
+
+    /* ================= MAIN LAYOUT (FORMATFÜLLEND) ================= */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+      display: grid;
+      grid-template-columns: minmax(340px, 1.08fr) minmax(360px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    /* ================= LEFT: BOARD PANEL ================= */
+    .board-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .story-banner {
+      background: var(--panel);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .story-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .story-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .story-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .story-text {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.38;
+      color: #2e3236;
+    }
+
+    /* Compass + 7x7 Grid Wrapper */
+    .board-stage {
+      background: var(--panel);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 10px 12px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .compass-grid {
+      display: grid;
+      grid-template-columns: 20px 1fr 20px;
+      grid-template-rows: 20px 1fr 20px;
+      align-items: center;
+      justify-items: center;
+      gap: 4px;
+    }
+
+    .compass-dir {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 0.06em;
+      user-select: none;
+      opacity: 0.75;
+    }
+    .compass-n { grid-column: 2; grid-row: 1; }
+    .compass-s { grid-column: 2; grid-row: 3; }
+    .compass-w { grid-column: 1; grid-row: 2; }
+    .compass-e { grid-column: 3; grid-row: 2; }
+
+    .grid-7x7 {
+      grid-column: 2;
+      grid-row: 2;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      border: 3.5px solid var(--ink);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      user-select: none;
+    }
+
+    .cell {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-top: 1px solid rgba(30, 30, 30, 0.14);
+      border-left: 1px solid rgba(30, 30, 30, 0.14);
+      border-right: 1px solid rgba(30, 30, 30, 0.14);
+      border-bottom: 1px solid rgba(30, 30, 30, 0.14);
+      transition: filter 0.08s ease;
+      overflow: hidden;
+    }
+
+    .cell.has-token {
+      z-index: 5;
+    }
+
+    .cell:not(.blocked):hover {
+      filter: brightness(0.95);
+    }
+
+    .cell.is-vehicle {
+      background: transparent !important;
+      border-color: rgba(30, 30, 30, 0.22);
+    }
+
+    .cell.is-vehicle:not(.blocked):hover {
+      background: rgba(255, 255, 255, 0.28) !important;
+      filter: none;
+    }
+
+    .cell.blocked {
+      cursor: not-allowed;
+    }
+
+    .vehicle-backdrop {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .vehicle-backdrop svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Thick room walls */
+    .cell.wall-t { border-top: 3px solid var(--ink); }
+    .cell.wall-r { border-right: 3px solid var(--ink); }
+    .cell.wall-b { border-bottom: 3px solid var(--ink); }
+    .cell.wall-l { border-left: 3px solid var(--ink); }
+
+    /* Subtle room textures */
+    .room-UB { background: #e8eef5; }
+    .room-SV { background: #fdf1e6; }
+    .room-BS { background: #ecece6; }
+    .room-SH { background: #f6f1fa; }
+    .room-VP { background: #e4f1e2; }
+    .room-BU { background: #fdeaea; }
+    .room-UG { background: #eaeef5; }
+    .room-PR { background: #f5efe3; }
+    .room-KI { background: #fdf2e6; }
+    .room-AN { background: #efe8dc; }
+    .room-FA { background: #e3f1f9; }
+    .room-EL { background: #dceef5; }
+    .room-SB { background: #fcebeb; }
+    .room-RZ { background: #f3effa; }
+    .room-KZ { background: #fff4df; }
+    .room-WH { background: #eff2ed; }
+    .room-MB { background: #fde9e9; }
+    .room-TP, .room-TH, .room-TC, .room-TK, .room-TZ { background: #fdf1e6; }
+    .room-RP, .room-DP, .room-MP, .room-SP { background: #f2ede2; }
+    .room-AR, .room-EP, .room-BH, .room-WM, .room-BC { background: #f4f0fa; }
+    .room-AF, .room-IU, .room-SS { background: #dff0f7; }
+    .room-HS, .room-HB, .room-HI { background: #eef1f6; }
+    .room-SW, .room-PB, .room-VW, .room-BV { background: #e4f1e2; }
+    .room-NS, .room-SA, .room-ZE, .room-FB { background: #ecece6; }
+    .room-TG, .room-DE, .room-EK { background: #fff4df; }
+    .room-HF, .room-BI, .room-ZS, .room-SU { background: #f5efe3; }
+    .room-RB, .room-EB, .room-ME { background: #e8eef5; }
+
+    /* ================= HOME / ENVELOPE START SCREEN ================= */
+    .hidden { display: none !important; }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+    }
+
+    .puzzle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #f5f5f2;
+    }
+
+    .home-view {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 18px 46px;
+    }
+
+    .home-hero {
+      background: var(--panel);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .home-hero h2 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .home-hero p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.4;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      background: #f2f4ef;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .diff-section {
+      margin-bottom: 30px;
+    }
+
+    .diff-section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 2.5px solid rgba(30, 30, 30, 0.16);
+    }
+
+    .diff-section-head h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .diff-section-count {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .envelopes-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 1180px) {
+      .envelopes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .envelopes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    }
+
+    /* Kraft-Paper Manila Envelope matching original Murdoku screenshot */
+    .case-envelope {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      text-align: inherit;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5.1;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .case-envelope:hover,
+    .case-envelope:focus-visible {
+      transform: translateY(-7px) rotate(-0.6deg);
+      outline: none;
+    }
+
+    .envelope-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      background: #efe9d8;
+      border: 2px solid #9b8e73;
+      box-shadow: 4px 5px 0 rgba(30, 30, 30, 0.24);
+      overflow: hidden;
+      transition: box-shadow 0.22s ease;
+    }
+
+    .case-envelope:hover .envelope-shell,
+    .case-envelope:focus-visible .envelope-shell {
+      box-shadow: 7px 11px 0 rgba(30, 30, 30, 0.26);
+    }
+
+    /* Inner peeking 7x7 puzzle sheet (slides UP on hover!) */
+    .envelope-peek {
+      position: absolute;
+      top: 10px;
+      left: 7%;
+      width: 86%;
+      aspect-ratio: 1 / 1;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      z-index: 1;
+      overflow: hidden;
+      transform: translateY(4px) rotate(0deg);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .case-envelope:hover .envelope-peek,
+    .case-envelope:focus-visible .envelope-peek {
+      transform: translateY(-10px) rotate(1.2deg) scale(1.03);
+    }
+
+    .envelope-peek .grid-7x7 {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .envelope-peek .cell.wall-t { border-top-width: 1.8px; }
+    .envelope-peek .cell.wall-r { border-right-width: 1.8px; }
+    .envelope-peek .cell.wall-b { border-bottom-width: 1.8px; }
+    .envelope-peek .cell.wall-l { border-left-width: 1.8px; }
+    .envelope-peek .room-label,
+    .envelope-peek .blocked-dot { display: none; }
+
+    /* Envelope front pocket with signature V-notch cutout (SVG overlay) */
+    .envelope-pocket-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Front printed stamp & bottom case label */
+    .envelope-front-content {
+      position: absolute;
+      inset: 31% 0 0 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 10px 11px;
+      pointer-events: none;
+    }
+
+    .envelope-stamp {
+      text-align: center;
+      transform: rotate(-4.5deg);
+      transition: transform 0.22s ease;
+      margin: auto 0;
+    }
+
+    .case-envelope:hover .envelope-stamp {
+      transform: rotate(-2deg) scale(1.05);
+    }
+
+    .stamp-main {
+      font-size: clamp(1.08rem, 1.8vw, 1.38rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+      color: #6b5f48;
+      text-transform: uppercase;
+    }
+
+    .stamp-sub {
+      margin-top: 6px;
+      font-size: clamp(0.68rem, 0.95vw, 0.82rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.05em;
+      color: #82755c;
+      text-transform: uppercase;
+    }
+
+    .stamp-solved {
+      display: inline-block;
+      border: 3px solid #c92a2a;
+      color: #c92a2a;
+      background: rgba(255, 245, 245, 0.72);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: clamp(0.85rem, 1.2vw, 1.05rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 0 0 1px rgba(201, 42, 42, 0.25);
+    }
+
+    .stamp-murderer {
+      margin-top: 5px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #7c2d2d;
+      letter-spacing: 0.02em;
+    }
+
+    .envelope-label {
+      width: 100%;
+      background: rgba(255, 253, 248, 0.92);
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      padding: 5px 8px;
+      box-shadow: 2px 2px 0 rgba(30, 30, 30, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .envelope-label-title {
+      font-size: clamp(0.76rem, 0.95vw, 0.86rem);
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .envelope-label-num {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .room-label {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      font-size: clamp(0.62rem, 0.98vw, 0.76rem);
+      font-weight: 800;
+      line-height: 1.1;
+      color: #1e1e1e;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(30, 30, 30, 0.35);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+    }
+
+    .cell-svg-wrap {
+      position: absolute;
+      inset: 2%;
+      width: 96%;
+      height: 96%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cell-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .blocked-dot {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      z-index: 3;
+      pointer-events: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(30, 30, 30, 0.16);
+      border: 1.5px solid rgba(30, 30, 30, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      font-weight: 900;
+      color: rgba(30, 30, 30, 0.65);
+    }
+
+    /* Placed X mark */
+    .cell-x {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      pointer-events: none;
+      color: rgba(30, 30, 30, 0.45);
+      font-size: clamp(1.3rem, 2.8vw, 2.1rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* Placed Character Token (full-bleed inside cell!) */
+    .placed-token {
+      position: absolute;
+      inset: 4%;
+      z-index: 6;
+      border-radius: 8px;
+      border: 2.5px solid var(--ink);
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+      animation: popIn 0.12s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.84); opacity: 0.6; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .placed-token .token-art {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .placed-token .token-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .placed-token .token-name {
+      background: #fff;
+      border-top: 1.5px solid var(--ink);
+      text-align: center;
+      font-size: clamp(0.55rem, 0.85vw, 0.68rem);
+      font-weight: 800;
+      line-height: 1.15;
+      padding: 1px 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cell.conflict {
+      outline: 3px solid #e10019;
+      outline-offset: -3px;
+    }
+
+    .cell.highlight-drop:not(.blocked) {
+      background-image: radial-gradient(rgba(0, 91, 159, 0.14) 22%, transparent 23%);
+      background-size: 10px 10px;
+    }
+
+    /* Board controls bar */
+    .board-controls {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .board-controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding-top: 8px;
+      margin-top: 8px;
+      border-top: 1.5px dashed rgba(30, 30, 30, 0.16);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1.5px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .feedback-bar {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.38;
+    }
+    .feedback-bar.show { display: block; }
+    .feedback-bar.warn { background: #fff3cd; }
+    .feedback-bar.err { background: #fde2e2; }
+    .feedback-bar.ok { background: #d7f5dc; }
+
+    /* ================= RIGHT: SUSPECT CARDS (ORIGINAL MURDOKU STYLE) ================= */
+    .suspects-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .suspects-head {
+      text-align: center;
+    }
+
+    .suspects-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .suspects-head p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .suspects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .suspects-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .suspect-card {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease;
+    }
+
+    .suspect-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .suspect-card.selected .portrait-frame,
+    .suspect-card.selected .clue-box {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2.5px rgba(0, 91, 159, 0.3), var(--shadow);
+    }
+
+    .suspect-card.placed .portrait-frame {
+      opacity: 0.82;
+    }
+
+    .portrait-frame {
+      position: relative;
+      background: #fff;
+      border: 2.8px solid var(--ink);
+      border-radius: 10px;
+      padding: 6px 6px 4px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .portrait-art {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      overflow: hidden;
+      display: block;
+    }
+
+    .portrait-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .portrait-name {
+      font-family: var(--font-script);
+      font-size: clamp(1rem, 1.4vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-top: 3px;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .placed-badge {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      background: #1e1e1e;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      display: none;
+    }
+
+    .suspect-card.placed .placed-badge {
+      display: inline-block;
+    }
+
+    .victim-tag {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.63rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .clue-box {
+      margin-top: 2px;
+      border: 2.8px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 8px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      font-size: clamp(0.76rem, 0.95vw, 0.86rem);
+      line-height: 1.32;
+      color: #161616;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 84px;
+    }
+
+    .clue-box strong {
+      font-weight: 800;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 26, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 6px 6px 0 rgba(30, 30, 30, 0.28);
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+
+    .modal-card p, .modal-card li {
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .modal-card ul {
+      padding-left: 18px;
+      margin: 8px 0 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .solved-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #f5f7f3;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0 12px;
+    }
+
+    .solved-portrait {
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .solved-portrait svg { width: 100%; height: 100%; display: block; }
+
+    .print-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ================= PRINT-ONLY CONTAINERS (HIDDEN ON SCREEN) ================= */
+    .print-only {
+      display: none;
+    }
+
+    /* ================= A4 PRINT STYLESHEET ================= */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #fff !important;
+      }
+
+      .topbar,
+      .home-view,
+      .workspace,
+      .modal-backdrop {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-page {
+        width: 100%;
+        page-break-after: auto;
+      }
+
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 2.5px solid #1e1e1e;
+        padding-bottom: 4px;
+        margin-bottom: 7px;
+      }
+
+      .print-header h1 {
+        margin: 0;
+        font-size: 15pt;
+        font-weight: 900;
+      }
+
+      .print-header .print-diff {
+        font-size: 9pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .print-story {
+        font-size: 8.6pt;
+        line-height: 1.3;
+        margin: 0 0 7px;
+      }
+
+      .print-rules {
+        font-size: 7.8pt;
+        line-height: 1.25;
+        background: #f5f5f2;
+        border: 1.5px solid #1e1e1e;
+        border-radius: 6px;
+        padding: 4px 8px;
+        margin-bottom: 8px;
+      }
+
+      .print-board-wrap {
+        width: 118mm;
+        margin: 0 auto 8px;
+      }
+
+      .print-board-wrap .compass-grid {
+        grid-template-columns: 14px 1fr 14px;
+        grid-template-rows: 14px 1fr 14px;
+        gap: 2px;
+      }
+
+      .print-board-wrap .compass-dir {
+        font-size: 7.5pt;
+      }
+
+      .print-board-wrap .room-label {
+        font-size: 6.2pt;
+        padding: 0.5px 3px;
+      }
+
+      .print-suspects-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .print-suspects-grid .portrait-frame {
+        padding: 3px 3px 2px;
+        border-width: 1.8px;
+        box-shadow: none;
+        border-radius: 7px;
+      }
+
+      .print-suspects-grid .portrait-art {
+        width: 56%;
+        margin: 0 auto;
+      }
+
+      .print-suspects-grid .portrait-name {
+        font-size: 9.5pt;
+        margin-top: 1px;
+      }
+
+      .print-suspects-grid .clue-box {
+        border-width: 1.8px;
+        box-shadow: none;
+        border-radius: 7px;
+        padding: 4px 5px;
+        font-size: 7.4pt;
+        line-height: 1.22;
+        min-height: 46px;
+      }
+
+      .print-suspects-grid .victim-tag {
+        font-size: 5.5pt;
+        top: 4px;
+        left: 4px;
+        padding: 1px 4px;
+      }
+
+      .print-solution-page {
+        page-break-before: always;
+        display: none;
+      }
+
+      body.print-with-solution .print-solution-page {
+        display: block !important;
+      }
+
+      .print-sol-box {
+        border: 2px solid #1e1e1e;
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-top: 10px;
+        font-size: 9pt;
+        line-height: 1.38;
+        background: #f6f8f4;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="btn hidden" id="btnBackHome" type="button">← Alle Fälle</button>
+        <button class="brand-link" id="btnBrandHome" type="button" title="Zur Fallübersicht">
+          <span class="brand-badge">HVV · MURDOKU</span>
+          <h1>Tatort Hamburger ÖPNV</h1>
+        </button>
+      </div>
+
+      <div id="activeCasePill" class="puzzle-pill hidden"></div>
+
+      <div class="actions">
+        <button class="btn puzzle-only hidden" id="btnUndo" type="button" title="Rückgängig (Strg+Z)">↶ Rückgängig</button>
+        <button class="btn puzzle-only hidden" id="btnReset" type="button">↺ Zurücksetzen</button>
+        <button class="btn" id="btnRules" type="button">? Regeln</button>
+        <button class="btn puzzle-only hidden" id="btnPrint" type="button">🖨 Drucken</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= START SCREEN (ENVELOPES) ================= -->
+  <main class="home-view" id="homeView">
+    <div class="home-hero">
+      <div>
+        <h2>Hamburger ÖPNV-Fallakten · 15 Rätsel</h2>
+        <p>Wähle eine verschlossene Akte aus dem HVV-Netz. Jeder 7×7-Fall hat 6 Verdächtige, 1 Opfer und genau <strong>eine eindeutige Lösung</strong> — komplett ohne Raten.</p>
+      </div>
+      <div class="progress-box">
+        <span class="progress-pill" id="homeProgress">0 / 15 gelöst</span>
+        <button class="btn" id="btnResetProgress" type="button" style="font-size:0.78rem;">Fortschritt löschen</button>
+      </div>
+    </div>
+    <div id="homeSections"></div>
+  </main>
+
+  <!-- ================= MAIN INTERACTIVE WORKSPACE ================= -->
+  <main class="workspace hidden" id="puzzleView">
+    <section class="board-panel">
+      <div class="story-banner">
+        <div class="story-header">
+          <h2 class="story-title" id="storyTitle"></h2>
+          <span class="story-meta" id="storyMeta"></span>
+        </div>
+        <p class="story-text" id="storyText"></p>
+      </div>
+
+      <div class="board-stage">
+        <div class="compass-grid">
+          <span class="compass-dir compass-n">N</span>
+          <span class="compass-dir compass-w">W</span>
+          <div class="grid-7x7" id="boardGrid" role="grid" aria-label="7 mal 7 Murdoku Spielfeld"></div>
+          <span class="compass-dir compass-e">O</span>
+          <span class="compass-dir compass-s">S</span>
+        </div>
+
+        <div class="board-controls">
+          <div class="board-controls-left">
+            <button class="btn" id="btnXMode" type="button">✕ Ausschluss-Modus</button>
+            <span id="statusCounter" style="font-size:0.82rem;font-weight:700;color:var(--muted);">0 / 7 platziert</span>
+          </div>
+          <button class="btn btn-primary" id="btnCheck" type="button">✓ Lösung prüfen</button>
+        </div>
+
+        <div class="feedback-bar" id="feedbackBar" role="status" aria-live="polite"></div>
+
+        <div class="legend-bar">
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:#efe8dc;">✓</span>
+            Begehbar: freie Felder, <strong>Bank</strong>, <strong>Check-in-Säule</strong>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:#e2e2e2;">✕</span>
+            Blockiert (nur daneben stehen): <strong>Automat, Tresen, Baum, Fahrerplatz, Poller, Sperre, Schließfach, Infotafel, Dom-Bude, Baustelle</strong>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="suspects-panel">
+      <div class="suspects-head">
+        <h2>Verdächtige</h2>
+        <p>Zum Auswählen klicken, dann auf ein Gitterfeld klicken (Rechtsklick oder ohne Auswahl = ✕)</p>
+      </div>
+      <div class="suspects-grid" id="suspectsGrid"></div>
+    </section>
+  </main>
+
+  <!-- ================= RULES MODAL ================= -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+    <div class="modal-card">
+      <h3 id="rulesModalTitle">Spielregeln · Murdoku Hamburg</h3>
+      <ul>
+        <li>Platziere <strong>alle 7 Personen</strong> (6 Verdächtige + 1 Opfer) auf dem 7×7-Plan.</li>
+        <li>In jeder <strong>Zeile</strong> (West–Ost) und jeder <strong>Spalte</strong> (Nord–Süd) steht genau <strong>eine Person</strong>.</li>
+        <li><strong>Das Opfer war allein mit dem Mörder:</strong> Im Bereich (Raum/Fahrzeug) des Opfers befinden sich genau <strong>2 Personen</strong> — das Opfer und der Täter.</li>
+        <li><strong>„neben“</strong> bedeutet immer direkt angrenzend in <strong>Nord, Süd, Ost oder West</strong> (nicht diagonal!).</li>
+        <li><strong>„zusammen mit“</strong> bedeutet im selben benannten Bereich (Raum oder Fahrzeug).</li>
+        <li><strong>Begehbar vs. blockiert:</strong> Auf einer <strong>Bank</strong> oder an einer <strong>Check-in-Säule</strong> kann jemand sitzen/stehen. <strong>Ticketautomaten, Tresen, Bäume, Fahrerplätze, Steuerstände, Poller, Sperren, Schließfächer &amp; Infotafeln</strong> (mit kleinem ✕-Punkt) sind blockiert — dort steht niemand drauf, sondern nur daneben.</li>
+        <li>Jedes Rätsel hat <strong>genau eine eindeutige Lösung</strong>, die komplett ohne Raten herleitbar ist.</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" data-close-modal="rulesModal">Verstanden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PRINT MODAL ================= -->
+  <div class="modal-backdrop" id="printModal" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
+    <div class="modal-card">
+      <h3 id="printModalTitle">Rätsel drucken (A4)</h3>
+      <p>Druckt das aktuell gewählte Rätsel (<strong><span id="printSceneName"></span></strong>) sauber auf einer A4-Seite — immer mit <strong>leerem Spielfeld</strong> und allen 7 Hinweiskarten.</p>
+      <label class="print-check-row">
+        <input type="checkbox" id="chkPrintSolution" />
+        Lösungsblatt auf Seite 2 mitdrucken
+      </label>
+      <div class="modal-actions">
+        <button class="btn" type="button" data-close-modal="printModal">Abbrechen</button>
+        <button class="btn btn-primary" type="button" id="btnConfirmPrint">🖨 Jetzt drucken</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SOLVED MODAL ================= -->
+  <div class="modal-backdrop" id="solvedModal" role="dialog" aria-modal="true" aria-labelledby="solvedModalTitle">
+    <div class="modal-card">
+      <h3 id="solvedModalTitle">🎉 Fall gelöst!</h3>
+      <div class="solved-hero">
+        <div class="solved-portrait" id="solvedPortrait"></div>
+        <div>
+          <div style="font-size:0.78rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:0.05em;">Überführter Täter</div>
+          <div id="solvedMurdererName" style="font-size:1.25rem;font-weight:900;"></div>
+          <div id="solvedLocation" style="font-size:0.85rem;color:var(--muted);font-weight:600;"></div>
+        </div>
+      </div>
+      <p id="solvedStory"></p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnSolvedHome">← Alle Fälle</button>
+        <button class="btn" type="button" data-close-modal="solvedModal">Spielfeld ansehen</button>
+        <button class="btn btn-primary" type="button" id="btnNextPuzzle">Nächster Fall →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PRINT-ONLY LAYOUT ================= -->
+  <div class="print-only" id="printRoot"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CUTE FULL-BLEED SVG PORTRAITS (ORIGINAL MURDOKU FLAT STYLE)
+    // =========================================================================
+    function renderPortraitSVG(id, bg) {
+      // Base helper: stylized faceless Murdoku portrait with right-half shadow & bold outlines
+      const S = '#1d1d1d';
+      const portraits = {
+        // --- PUZZLE 1: JUNGFERNSTIEG ---
+        hannes: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M12 120 C16 96, 36 88, 60 88 C84 88, 104 96, 108 120 Z" fill="#2c5d63" stroke="${S}" stroke-width="3.6" stroke-linejoin="round"/>
+          <path d="M44 90 L60 104 L76 90" fill="none" stroke="#dce8e6" stroke-width="3.2" stroke-linecap="round"/>
+          <rect x="49" y="72" width="22" height="20" rx="6" fill="#efc39b" stroke="${S}" stroke-width="3.4"/>
+          <ellipse cx="33" cy="57" rx="5.5" ry="7.5" fill="#efc39b" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="57" rx="5.5" ry="7.5" fill="#e1b186" stroke="${S}" stroke-width="3.2"/>
+          <path d="M35 44 C35 28, 85 28, 85 44 L85 60 C85 77, 73 86, 60 86 C47 86, 35 77, 35 60 Z" fill="#efc39b" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 32 C74 32, 85 37, 85 44 L85 60 C85 77, 73 86, 60 86 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Dark full beard -->
+          <path d="M36 58 C36 74, 46 89, 60 91 C74 89, 84 74, 84 58 C80 65, 73 68, 60 68 C47 68, 40 65, 36 58 Z" fill="#2c3038" stroke="${S}" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M51 70 C54 67, 66 67, 69 70 C65 73, 55 73, 51 70 Z" fill="#efc39b"/>
+          <!-- Elbsegler Schiffermütze -->
+          <path d="M30 43 C32 23, 88 23, 90 43 Z" fill="#1f3a5f" stroke="${S}" stroke-width="3.6" stroke-linejoin="round"/>
+          <path d="M27 43 C42 38, 78 38, 93 43 C87 49, 33 49, 27 43 Z" fill="#162740" stroke="${S}" stroke-width="3.4"/>
+          <path d="M36 40 Q60 36 84 40" fill="none" stroke="#f0c850" stroke-width="3" stroke-linecap="round"/>
+        `,
+        maike: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M16 120 C20 96, 38 89, 60 89 C82 89, 100 96, 104 120 Z" fill="#3a4454" stroke="${S}" stroke-width="3.6"/>
+          <!-- HVV Lanyard -->
+          <path d="M47 90 L60 112 L73 90" fill="none" stroke="#e10019" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="53" y="108" width="14" height="10" rx="2" fill="#fff" stroke="${S}" stroke-width="2.2"/>
+          <!-- Burgundy Bob Hair Back -->
+          <path d="M26 52 C26 22, 94 22, 94 52 C96 72, 90 87, 81 91 L39 91 C30 87, 24 72, 26 52 Z" fill="#6b2737" stroke="${S}" stroke-width="3.6" stroke-linejoin="round"/>
+          <rect x="50" y="74" width="20" height="18" rx="6" fill="#f3c8a4" stroke="${S}" stroke-width="3.4"/>
+          <path d="M38 45 C38 30, 82 30, 82 45 L82 62 C82 76, 72 84, 60 84 C48 84, 38 76, 38 62 Z" fill="#f3c8a4" stroke="${S}" stroke-width="3.5"/>
+          <path d="M60 33 C72 33, 82 38, 82 45 L82 62 C82 76, 72 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Bob Bangs -->
+          <path d="M35 46 C42 36, 62 34, 85 47 C82 28, 38 28, 35 46 Z" fill="#6b2737" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>
+        `,
+        jan: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <!-- Yellow Friesennerz jacket -->
+          <path d="M12 120 C16 95, 36 86, 60 86 C84 86, 104 95, 108 120 Z" fill="#f2bc2e" stroke="${S}" stroke-width="3.6"/>
+          <path d="M35 90 L48 106 L60 96 L72 106 L85 90" fill="#1e3d59" stroke="${S}" stroke-width="3" stroke-linejoin="round"/>
+          <line x1="60" y1="96" x2="60" y2="120" stroke="${S}" stroke-width="3"/>
+          <rect x="49" y="73" width="22" height="18" rx="6" fill="#d9a279" stroke="${S}" stroke-width="3.4"/>
+          <ellipse cx="33" cy="56" rx="5.5" ry="7.5" fill="#d9a279" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="56" rx="5.5" ry="7.5" fill="#c99168" stroke="${S}" stroke-width="3.2"/>
+          <path d="M36 42 C36 25, 84 25, 84 42 L84 61 C84 76, 73 84, 60 84 C47 84, 36 76, 36 61 Z" fill="#d9a279" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 28 C73 28, 84 34, 84 42 L84 61 C84 76, 73 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Silver Hair & Mustache -->
+          <path d="M35 46 C34 25, 50 20, 60 21 C72 20, 86 25, 85 46 C81 36, 72 32, 60 32 C48 32, 39 36, 35 46 Z" fill="#e9ecef" stroke="${S}" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M44 69 C48 61, 57 62, 60 66 C63 62, 72 61, 76 69 C70 72, 63 71, 60 69 C57 71, 50 72, 44 69 Z" fill="#f1f3f5" stroke="${S}" stroke-width="2.6" stroke-linejoin="round"/>
+        `,
+        freja: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M16 120 C20 96, 38 89, 60 89 C82 89, 100 96, 104 120 Z" fill="#2b4c7e" stroke="${S}" stroke-width="3.6"/>
+          <!-- High Blonde Bun (Dutt) -->
+          <circle cx="60" cy="21" r="14" fill="#ecd078" stroke="${S}" stroke-width="3.6"/>
+          <path d="M32 52 C32 25, 88 25, 88 52 L88 64 L32 64 Z" fill="#ecd078" stroke="${S}" stroke-width="3.5"/>
+          <rect x="50" y="74" width="20" height="18" rx="6" fill="#f4cfb2" stroke="${S}" stroke-width="3.4"/>
+          <!-- Striped Scarf -->
+          <path d="M38 88 C45 83, 75 83, 82 88 C84 98, 74 103, 60 103 C46 103, 36 98, 38 88 Z" fill="#ffffff" stroke="${S}" stroke-width="3.2"/>
+          <path d="M44 90 L76 90 M42 96 L78 96" stroke="#3b82b6" stroke-width="3.5"/>
+          <path d="M38 44 C38 30, 82 30, 82 44 L82 61 C82 75, 72 83, 60 83 C48 83, 38 75, 38 61 Z" fill="#f4cfb2" stroke="${S}" stroke-width="3.5"/>
+          <path d="M60 32 C72 32, 82 37, 82 44 L82 61 C82 75, 72 83, 60 83 Z" fill="rgba(0,0,0,0.08)"/>
+          <path d="M36 47 C46 39, 55 34, 60 32 C66 35, 74 41, 84 47 C82 30, 38 30, 36 47 Z" fill="#ecd078" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>
+        `,
+        kalle: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M13 120 C17 95, 37 87, 60 87 C83 87, 103 95, 107 120 Z" fill="#5c646d" stroke="${S}" stroke-width="3.6"/>
+          <rect x="49" y="72" width="22" height="20" rx="6" fill="#eab892" stroke="${S}" stroke-width="3.4"/>
+          <ellipse cx="33" cy="57" rx="5.5" ry="7.5" fill="#eab892" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="57" rx="5.5" ry="7.5" fill="#dba57d" stroke="${S}" stroke-width="3.2"/>
+          <path d="M36 44 C36 28, 84 28, 84 44 L84 61 C84 76, 73 85, 60 85 C47 85, 36 76, 36 61 Z" fill="#eab892" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 32 C73 32, 84 37, 84 44 L84 61 C84 76, 73 85, 60 85 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Warm Brown Beard -->
+          <path d="M37 60 C38 75, 48 88, 60 89 C72 88, 82 75, 83 60 C77 67, 70 70, 60 70 C50 70, 43 67, 37 60 Z" fill="#7c4b2b" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- Rust Beanie -->
+          <path d="M33 44 C34 18, 86 18, 87 44 Z" fill="#d45d3b" stroke="${S}" stroke-width="3.6"/>
+          <rect x="31" y="38" width="58" height="12" rx="5" fill="#c04d2c" stroke="${S}" stroke-width="3.4"/>
+          <line x1="45" y1="39" x2="45" y2="49" stroke="${S}" stroke-width="2"/>
+          <line x1="60" y1="39" x2="60" y2="49" stroke="${S}" stroke-width="2"/>
+          <line x1="75" y1="39" x2="75" y2="49" stroke="${S}" stroke-width="2"/>
+        `,
+        tabea: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M16 120 C20 96, 38 89, 60 89 C82 89, 100 96, 104 120 Z" fill="#e67e22" stroke="${S}" stroke-width="3.6"/>
+          <!-- Dark Wavy Hair Back -->
+          <path d="M26 52 C24 22, 96 22, 94 52 C98 70, 92 90, 84 96 L36 96 C28 90, 22 70, 26 52 Z" fill="#2c2a32" stroke="${S}" stroke-width="3.6"/>
+          <rect x="50" y="74" width="20" height="18" rx="6" fill="#c28e6b" stroke="${S}" stroke-width="3.4"/>
+          <path d="M38 44 C38 30, 82 30, 82 44 L82 61 C82 75, 72 84, 60 84 C48 84, 38 75, 38 61 Z" fill="#c28e6b" stroke="${S}" stroke-width="3.5"/>
+          <path d="M60 32 C72 32, 82 37, 82 44 L82 61 C82 75, 72 84, 60 84 Z" fill="rgba(0,0,0,0.09)"/>
+          <!-- Side Swept Bangs -->
+          <path d="M36 47 C48 40, 62 32, 82 44 C78 27, 40 27, 36 47 Z" fill="#2c2a32" stroke="${S}" stroke-width="3.2"/>
+          <!-- Over-Ear Mint Headphones -->
+          <path d="M28 54 C28 19, 92 19, 92 54" fill="none" stroke="#4cc4a4" stroke-width="6" stroke-linecap="round"/>
+          <path d="M28 54 C28 19, 92 19, 92 54" fill="none" stroke="${S}" stroke-width="2" stroke-linecap="round"/>
+          <rect x="23" y="47" width="12" height="22" rx="6" fill="#4cc4a4" stroke="${S}" stroke-width="3"/>
+          <rect x="85" y="47" width="12" height="22" rx="6" fill="#3ab092" stroke="${S}" stroke-width="3"/>
+          <!-- Round Glasses -->
+          <circle cx="49" cy="57" r="7.5" fill="rgba(255,255,255,0.28)" stroke="${S}" stroke-width="2.6"/>
+          <circle cx="71" cy="57" r="7.5" fill="rgba(255,255,255,0.28)" stroke="${S}" stroke-width="2.6"/>
+          <line x1="56.5" y1="57" x2="63.5" y2="57" stroke="${S}" stroke-width="2.6"/>
+        `,
+        soenke: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <!-- Inspector Uniform Shirt + Tie -->
+          <path d="M13 120 C17 95, 37 88, 60 88 C83 88, 103 95, 107 120 Z" fill="#2b5580" stroke="${S}" stroke-width="3.6"/>
+          <polygon points="46,89 60,115 74,89" fill="#d9ecfa" stroke="${S}" stroke-width="2.8" stroke-linejoin="round"/>
+          <polygon points="56,92 64,92 62,114 60,118 58,114" fill="#e10019" stroke="${S}" stroke-width="2"/>
+          <rect x="49" y="73" width="22" height="18" rx="6" fill="#efc39b" stroke="${S}" stroke-width="3.4"/>
+          <ellipse cx="33" cy="56" rx="5.5" ry="7.5" fill="#efc39b" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="56" rx="5.5" ry="7.5" fill="#dfa97d" stroke="${S}" stroke-width="3.2"/>
+          <path d="M36 44 C36 28, 84 28, 84 44 L84 61 C84 76, 73 84, 60 84 C47 84, 36 76, 36 61 Z" fill="#efc39b" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 32 C73 32, 84 37, 84 44 L84 61 C84 76, 73 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Inspector Cap -->
+          <path d="M29 41 C31 20, 89 20, 91 41 Z" fill="#1c3554" stroke="${S}" stroke-width="3.5"/>
+          <path d="M26 41 C45 36, 75 36, 94 41 C88 47, 32 47, 26 41 Z" fill="#111f33" stroke="${S}" stroke-width="3.2"/>
+          <circle cx="60" cy="30" r="4.5" fill="#f2c94c" stroke="${S}" stroke-width="2"/>
+        `,
+
+        // --- PUZZLE 2: LANDUNGSBRÜCKEN ---
+        wiebke: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <!-- Yellow Rain Hood/Friesennerz -->
+          <path d="M12 120 C16 95, 36 88, 60 88 C84 88, 104 95, 108 120 Z" fill="#f3c130" stroke="${S}" stroke-width="3.6"/>
+          <path d="M25 60 C23 22, 97 22, 95 60 C95 79, 86 91, 78 93 L42 93 C34 91, 25 79, 25 60 Z" fill="#f3c130" stroke="${S}" stroke-width="3.6"/>
+          <rect x="50" y="75" width="20" height="17" rx="6" fill="#f4cfb2" stroke="${S}" stroke-width="3.2"/>
+          <path d="M38 46 C38 32, 82 32, 82 46 L82 62 C82 75, 72 83, 60 83 C48 83, 38 75, 38 62 Z" fill="#f4cfb2" stroke="${S}" stroke-width="3.4"/>
+          <path d="M60 34 C72 34, 82 39, 82 46 L82 62 C82 75, 72 83, 60 83 Z" fill="rgba(0,0,0,0.08)"/>
+          <path d="M38 47 C47 38, 73 38, 82 47 C80 31, 40 31, 38 47 Z" fill="#7c4727" stroke="${S}" stroke-width="3"/>
+          <line x1="48" y1="92" x2="48" y2="112" stroke="#1d1d1d" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="72" y1="92" x2="72" y2="112" stroke="#1d1d1d" stroke-width="2.5" stroke-linecap="round"/>
+        `,
+        bente: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <!-- Breton Striped Shirt -->
+          <path d="M15 120 C19 96, 38 89, 60 89 C82 89, 101 96, 105 120 Z" fill="#ffffff" stroke="${S}" stroke-width="3.6"/>
+          <path d="M24 102 L96 102 M19 112 L101 112" stroke="#1f3b64" stroke-width="4.5"/>
+          <!-- Lavender Shoulder Hair -->
+          <path d="M28 54 C28 28, 92 28, 92 54 C94 74, 96 90, 88 97 L32 97 C24 90, 26 74, 28 54 Z" fill="#9ea3be" stroke="${S}" stroke-width="3.6"/>
+          <rect x="50" y="74" width="20" height="18" rx="6" fill="#f0c4a0" stroke="${S}" stroke-width="3.2"/>
+          <path d="M39 46 C39 32, 81 32, 81 46 L81 62 C81 75, 72 83, 60 83 C48 83, 39 75, 39 62 Z" fill="#f0c4a0" stroke="${S}" stroke-width="3.4"/>
+          <path d="M60 34 C71 34, 81 39, 81 46 L81 62 C81 75, 72 83, 60 83 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Red Beret -->
+          <path d="M28 43 C24 23, 72 15, 92 34 C94 40, 85 45, 76 43 C60 40, 42 40, 28 43 Z" fill="#d93848" stroke="${S}" stroke-width="3.6" stroke-linejoin="round"/>
+          <line x1="56" y1="22" x2="54" y2="16" stroke="${S}" stroke-width="3.4" stroke-linecap="round"/>
+        `,
+        nele: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M16 120 C20 96, 38 89, 60 89 C82 89, 100 96, 104 120 Z" fill="#e0635a" stroke="${S}" stroke-width="3.6"/>
+          <!-- High Ponytail -->
+          <path d="M72 24 C95 22, 102 44, 94 64 C88 55, 84 44, 72 36 Z" fill="#3a2a24" stroke="${S}" stroke-width="3.4" stroke-linejoin="round"/>
+          <rect x="50" y="74" width="20" height="18" rx="6" fill="#d59e78" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="36" cy="56" rx="5" ry="7" fill="#d59e78" stroke="${S}" stroke-width="3"/>
+          <ellipse cx="84" cy="56" rx="5" ry="7" fill="#c48d67" stroke="${S}" stroke-width="3"/>
+          <path d="M38 44 C38 28, 82 28, 82 44 L82 61 C82 75, 72 84, 60 84 C48 84, 38 75, 38 61 Z" fill="#d59e78" stroke="${S}" stroke-width="3.5"/>
+          <path d="M60 31 C72 31, 82 36, 82 44 L82 61 C82 75, 72 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <path d="M36 46 C36 22, 84 22, 84 46 C72 36, 48 36, 36 46 Z" fill="#3a2a24" stroke="${S}" stroke-width="3.4"/>
+          <!-- Stylish Sunglasses -->
+          <rect x="40" y="50" width="17" height="11" rx="4" fill="#1d1d1d" stroke="${S}" stroke-width="2.4"/>
+          <rect x="63" y="50" width="17" height="11" rx="4" fill="#1d1d1d" stroke="${S}" stroke-width="2.4"/>
+          <line x1="57" y1="54" x2="63" y2="54" stroke="${S}" stroke-width="2.8"/>
+          <line x1="43" y1="53" x2="48" y2="53" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="66" y1="53" x2="71" y2="53" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        `,
+        oskar: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M13 120 C17 95, 37 88, 60 88 C83 88, 103 95, 107 120 Z" fill="#4b5563" stroke="${S}" stroke-width="3.6"/>
+          <!-- Scarf -->
+          <path d="M38 88 C46 84, 74 84, 82 88 L79 104 L41 104 Z" fill="#c94b4b" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>
+          <rect x="49" y="72" width="22" height="18" rx="6" fill="#efc5a1" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="33" cy="57" rx="5.5" ry="7.5" fill="#efc5a1" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="57" rx="5.5" ry="7.5" fill="#deb08b" stroke="${S}" stroke-width="3.2"/>
+          <path d="M36 44 C36 28, 84 28, 84 44 L84 61 C84 76, 73 84, 60 84 C47 84, 36 76, 36 61 Z" fill="#efc5a1" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 32 C73 32, 84 37, 84 44 L84 61 C84 76, 73 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Grey Goatee -->
+          <path d="M48 70 C50 84, 70 84, 72 70 C67 73, 53 73, 48 70 Z" fill="#9ca3af" stroke="${S}" stroke-width="2.6"/>
+          <!-- Flat Cap (Schiebermütze) -->
+          <path d="M29 44 C32 23, 86 22, 92 38 C82 46, 38 46, 29 44 Z" fill="#6d5949" stroke="${S}" stroke-width="3.6" stroke-linejoin="round"/>
+          <path d="M31 44 L95 41 C92 47, 74 49, 60 47" fill="#4f3e32" stroke="${S}" stroke-width="3"/>
+        `,
+        marten: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M12 120 C16 95, 36 87, 60 87 C84 87, 104 95, 108 120 Z" fill="#23395b" stroke="${S}" stroke-width="3.6"/>
+          <rect x="49" y="73" width="22" height="18" rx="6" fill="#eab892" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="33" cy="56" rx="5.5" ry="7.5" fill="#eab892" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="56" rx="5.5" ry="7.5" fill="#d8a37c" stroke="${S}" stroke-width="3.2"/>
+          <path d="M36 42 C36 26, 84 26, 84 42 L84 60 C84 76, 73 84, 60 84 C47 84, 36 76, 36 60 Z" fill="#eab892" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 30 C73 30, 84 35, 84 42 L84 60 C84 76, 73 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Bushy Hair + Big Beard -->
+          <path d="M33 46 C31 20, 52 16, 62 19 C76 16, 89 24, 87 46 C78 34, 42 34, 33 46 Z" fill="#3c2f2f" stroke="${S}" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M36 58 C35 79, 47 93, 60 94 C73 93, 85 79, 84 58 C76 66, 68 69, 60 69 C52 69, 44 66, 36 58 Z" fill="#3c2f2f" stroke="${S}" stroke-width="3.4" stroke-linejoin="round"/>
+        `,
+        lasse: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M13 120 C17 95, 37 87, 60 87 C83 87, 103 95, 107 120 Z" fill="#4aa896" stroke="${S}" stroke-width="3.6"/>
+          <line x1="51" y1="92" x2="51" y2="112" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <line x1="69" y1="92" x2="69" y2="112" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <rect x="49" y="73" width="22" height="18" rx="6" fill="#f4cda8" stroke="${S}" stroke-width="3.2"/>
+          <path d="M37 43 C37 28, 83 28, 83 43 L83 61 C83 75, 72 84, 60 84 C48 84, 37 75, 37 61 Z" fill="#f4cda8" stroke="${S}" stroke-width="3.5"/>
+          <path d="M60 31 C72 31, 83 36, 83 43 L83 61 C83 75, 72 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Messy Blond Hair -->
+          <path d="M33 48 C30 22, 48 16, 60 20 C72 15, 90 24, 87 48 C81 36, 69 33, 56 38 C46 34, 38 40, 33 48 Z" fill="#f3d469" stroke="${S}" stroke-width="3.4" stroke-linejoin="round"/>
+          <!-- Headphones -->
+          <path d="M29 54 C29 20, 91 20, 91 54" fill="none" stroke="#2d3436" stroke-width="5.5"/>
+          <rect x="24" y="48" width="11" height="20" rx="5" fill="#e17055" stroke="${S}" stroke-width="3"/>
+          <rect x="85" y="48" width="11" height="20" rx="5" fill="#d35f44" stroke="${S}" stroke-width="3"/>
+        `,
+        fiete: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M13 120 C17 95, 37 88, 60 88 C83 88, 103 95, 107 120 Z" fill="#1b4965" stroke="${S}" stroke-width="3.6"/>
+          <polygon points="46,89 60,116 74,89" fill="#ffffff" stroke="${S}" stroke-width="2.6"/>
+          <path d="M51 90 L60 108 L69 90" fill="none" stroke="#0077b6" stroke-width="3.5"/>
+          <rect x="49" y="73" width="22" height="18" rx="6" fill="#eab892" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="33" cy="56" rx="5.5" ry="7.5" fill="#eab892" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="56" rx="5.5" ry="7.5" fill="#d7a17b" stroke="${S}" stroke-width="3.2"/>
+          <path d="M36 44 C36 28, 84 28, 84 44 L84 61 C84 76, 73 84, 60 84 C47 84, 36 76, 36 61 Z" fill="#eab892" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 32 C73 32, 84 37, 84 44 L84 61 C84 76, 73 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Ferry Cap with Gold Anchor Badge -->
+          <path d="M27 38 C32 18, 88 18, 93 38 L86 43 L34 43 Z" fill="#ffffff" stroke="${S}" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M29 42 C46 37, 74 37, 91 42 C85 48, 35 48, 29 42 Z" fill="#142d4c" stroke="${S}" stroke-width="3.2"/>
+          <circle cx="60" cy="30" r="5" fill="#f2c94c" stroke="${S}" stroke-width="2"/>
+        `,
+
+        // --- PUZZLE 3: HAUPTBAHNHOF & ZOB ---
+        torben: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M12 120 C16 95, 36 87, 60 87 C84 87, 104 95, 108 120 Z" fill="#2f3640" stroke="${S}" stroke-width="3.6"/>
+          <polygon points="45,88 60,118 75,88" fill="#ffffff" stroke="${S}" stroke-width="2.6"/>
+          <polygon points="56,91 64,91 63,115 60,119 57,115" fill="#005b9f" stroke="${S}" stroke-width="2"/>
+          <rect x="49" y="73" width="22" height="18" rx="6" fill="#e5b48c" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="33" cy="56" rx="5.5" ry="7.5" fill="#e5b48c" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="56" rx="5.5" ry="7.5" fill="#d3a078" stroke="${S}" stroke-width="3.2"/>
+          <path d="M36 42 C36 26, 84 26, 84 42 L84 61 C84 76, 73 84, 60 84 C47 84, 36 76, 36 61 Z" fill="#e5b48c" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 29 C73 29, 84 35, 84 42 L84 61 C84 76, 73 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <path d="M35 45 C34 22, 54 18, 66 20 C82 22, 86 30, 85 45 C77 33, 45 33, 35 45 Z" fill="#cbd5e1" stroke="${S}" stroke-width="3.4"/>
+          <path d="M46 69 C51 63, 57 64, 60 67 C63 64, 69 63, 74 69 C68 72, 52 72, 46 69 Z" fill="#cbd5e1" stroke="${S}" stroke-width="2.4"/>
+        `,
+        bo: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M13 120 C17 95, 37 88, 60 88 C83 88, 103 95, 107 120 Z" fill="#416788" stroke="${S}" stroke-width="3.6"/>
+          <path d="M45 90 L55 104 L60 98 L65 104 L75 90" fill="#dbe7f0" stroke="${S}" stroke-width="2.6" stroke-linejoin="round"/>
+          <rect x="49" y="73" width="22" height="18" rx="6" fill="#c9956f" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="33" cy="57" rx="5.5" ry="7.5" fill="#c9956f" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="57" rx="5.5" ry="7.5" fill="#b7825d" stroke="${S}" stroke-width="3.2"/>
+          <path d="M36 44 C36 28, 84 28, 84 44 L84 61 C84 76, 73 84, 60 84 C47 84, 36 76, 36 61 Z" fill="#c9956f" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 32 C73 32, 84 37, 84 44 L84 61 C84 76, 73 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <path d="M39 65 C42 78, 50 85, 60 85 C70 85, 78 78, 81 65 C75 72, 45 72, 39 65 Z" fill="#463529" opacity="0.72"/>
+          <!-- Olive Beanie -->
+          <path d="M33 43 C35 18, 85 18, 87 43 Z" fill="#5c7a52" stroke="${S}" stroke-width="3.6"/>
+          <rect x="31" y="38" width="58" height="11" rx="5" fill="#4a6441" stroke="${S}" stroke-width="3.4"/>
+        `,
+        doerte: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M16 120 C20 96, 38 89, 60 89 C82 89, 100 96, 104 120 Z" fill="#c8942a" stroke="${S}" stroke-width="3.6"/>
+          <!-- Copper-Red Bob -->
+          <path d="M27 52 C27 22, 93 22, 93 52 C95 72, 88 86, 79 90 L41 90 C32 86, 25 72, 27 52 Z" fill="#c44e2b" stroke="${S}" stroke-width="3.6"/>
+          <rect x="50" y="74" width="20" height="18" rx="6" fill="#f6d5ba" stroke="${S}" stroke-width="3.2"/>
+          <path d="M39 45 C39 30, 81 30, 81 45 L81 62 C81 75, 72 83, 60 83 C48 83, 39 75, 39 62 Z" fill="#f6d5ba" stroke="${S}" stroke-width="3.4"/>
+          <path d="M60 33 C71 33, 81 38, 81 45 L81 62 C81 75, 72 83, 60 83 Z" fill="rgba(0,0,0,0.08)"/>
+          <path d="M36 46 C46 37, 74 37, 84 46 C81 28, 39 28, 36 46 Z" fill="#c44e2b" stroke="${S}" stroke-width="3.2"/>
+          <!-- Cat-eye Glasses -->
+          <path d="M38 52 L56 54 L54 62 C47 64, 41 61, 38 52 Z" fill="rgba(255,255,255,0.35)" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M82 52 L64 54 L66 62 C73 64, 79 61, 82 52 Z" fill="rgba(255,255,255,0.35)" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="56" y1="55" x2="64" y2="55" stroke="${S}" stroke-width="2.5"/>
+        `,
+        joerdis: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M16 120 C20 96, 38 89, 60 89 C82 89, 100 96, 104 120 Z" fill="#2c7a7b" stroke="${S}" stroke-width="3.6"/>
+          <!-- Blonde Hair -->
+          <path d="M29 52 C29 22, 91 22, 91 52 L93 92 L27 92 Z" fill="#edd174" stroke="${S}" stroke-width="3.6" stroke-linejoin="round"/>
+          <rect x="50" y="74" width="20" height="18" rx="6" fill="#f3ccb0" stroke="${S}" stroke-width="3.2"/>
+          <!-- Neckerchief -->
+          <polygon points="41,90 79,90 60,108" fill="#e14d56" stroke="${S}" stroke-width="2.8" stroke-linejoin="round"/>
+          <circle cx="55" cy="95" r="2" fill="#fff"/>
+          <circle cx="65" cy="95" r="2" fill="#fff"/>
+          <circle cx="60" cy="101" r="2" fill="#fff"/>
+          <path d="M39 45 C39 30, 81 30, 81 45 L81 62 C81 75, 72 83, 60 83 C48 83, 39 75, 39 62 Z" fill="#f3ccb0" stroke="${S}" stroke-width="3.4"/>
+          <path d="M60 33 C71 33, 81 38, 81 45 L81 62 C81 75, 72 83, 60 83 Z" fill="rgba(0,0,0,0.08)"/>
+          <path d="M37 44 L83 44 C82 28, 38 28, 37 44 Z" fill="#edd174" stroke="${S}" stroke-width="3.2" stroke-linejoin="round"/>
+        `,
+        anke: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M15 120 C19 96, 38 89, 60 89 C82 89, 101 96, 105 120 Z" fill="#703657" stroke="${S}" stroke-width="3.6"/>
+          <polygon points="48,89 60,108 72,89" fill="#f8eef2" stroke="${S}" stroke-width="2.4"/>
+          <!-- Dark Updo + Pearl Earrings -->
+          <circle cx="60" cy="22" r="13" fill="#232028" stroke="${S}" stroke-width="3.5"/>
+          <path d="M32 50 C31 24, 89 24, 88 50 L86 64 L34 64 Z" fill="#232028" stroke="${S}" stroke-width="3.5"/>
+          <rect x="50" y="74" width="20" height="18" rx="6" fill="#9c6c52" stroke="${S}" stroke-width="3.2"/>
+          <path d="M38 44 C38 30, 82 30, 82 44 L82 62 C82 76, 72 84, 60 84 C48 84, 38 76, 38 62 Z" fill="#9c6c52" stroke="${S}" stroke-width="3.5"/>
+          <path d="M60 32 C72 32, 82 37, 82 44 L82 62 C82 76, 72 84, 60 84 Z" fill="rgba(0,0,0,0.1)"/>
+          <path d="M36 47 C48 39, 60 33, 84 47 C81 28, 39 28, 36 47 Z" fill="#232028" stroke="${S}" stroke-width="3.2"/>
+          <circle cx="36" cy="67" r="3.8" fill="#fff" stroke="${S}" stroke-width="2"/>
+          <circle cx="84" cy="67" r="3.8" fill="#fff" stroke="${S}" stroke-width="2"/>
+        `,
+        eike: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M13 120 C17 95, 37 88, 60 88 C83 88, 103 95, 107 120 Z" fill="#4c566a" stroke="${S}" stroke-width="3.6"/>
+          <rect x="46" y="76" width="28" height="18" rx="4" fill="#3b4252" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="33" cy="57" rx="5.5" ry="7.5" fill="#f0c097" stroke="${S}" stroke-width="3.2"/>
+          <ellipse cx="87" cy="57" rx="5.5" ry="7.5" fill="#dfa97d" stroke="${S}" stroke-width="3.2"/>
+          <path d="M36 44 C36 28, 84 28, 84 44 L84 61 C84 76, 73 84, 60 84 C47 84, 36 76, 36 61 Z" fill="#f0c097" stroke="${S}" stroke-width="3.6"/>
+          <path d="M60 32 C73 32, 84 37, 84 44 L84 61 C84 76, 73 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <!-- Ginger Beard -->
+          <path d="M38 62 C40 77, 49 86, 60 86 C71 86, 80 77, 82 62 C75 69, 68 71, 60 71 C52 71, 45 69, 38 62 Z" fill="#b85d38" stroke="${S}" stroke-width="3"/>
+          <path d="M53 73 C56 71, 64 71, 67 73 C64 76, 56 76, 53 73 Z" fill="#f0c097"/>
+          <!-- Classic Fedora Hat (like Elliot!) -->
+          <path d="M33 41 C34 19, 86 19, 87 41 Z" fill="#27272c" stroke="${S}" stroke-width="3.6"/>
+          <rect x="33" y="34" width="54" height="7" fill="#3e3e46" stroke="${S}" stroke-width="2.4"/>
+          <ellipse cx="60" cy="42" rx="42" ry="6.5" fill="#1e1e22" stroke="${S}" stroke-width="3.2"/>
+        `,
+        gesa: `
+          <rect width="120" height="120" fill="${bg}"/>
+          <path d="M15 120 C19 96, 38 89, 60 89 C82 89, 101 96, 105 120 Z" fill="#24486b" stroke="${S}" stroke-width="3.6"/>
+          <path d="M47 90 L60 112 L73 90" fill="none" stroke="#e10019" stroke-width="3.8"/>
+          <rect x="53" y="108" width="14" height="10" rx="2" fill="#fff" stroke="${S}" stroke-width="2"/>
+          <!-- Neat Brown Ponytail -->
+          <path d="M74 30 C94 32, 98 54, 90 70 C84 62, 82 50, 74 42 Z" fill="#6b4c35" stroke="${S}" stroke-width="3.2"/>
+          <rect x="50" y="74" width="20" height="18" rx="6" fill="#efc39b" stroke="${S}" stroke-width="3.2"/>
+          <path d="M38 44 C38 29, 82 29, 82 44 L82 61 C82 75, 72 84, 60 84 C48 84, 38 75, 38 61 Z" fill="#efc39b" stroke="${S}" stroke-width="3.5"/>
+          <path d="M60 32 C72 32, 82 37, 82 44 L82 61 C82 75, 72 84, 60 84 Z" fill="rgba(0,0,0,0.08)"/>
+          <path d="M36 46 C37 22, 83 22, 84 46 C73 35, 47 35, 36 46 Z" fill="#6b4c35" stroke="${S}" stroke-width="3.4"/>
+        `,
+      };
+      return `<svg viewBox="4 3 112 117" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${portraits[id] || ''}</svg>`;
+    }
+
+    // =========================================================================
+    // 2. CUTE FULL-BLEED MAP OBJECT SVGS (viewBox="0 0 100 100")
+    // =========================================================================
+    const OBJECT_INFO = {
+      automat: { label: 'Ticketautomat (blockiert)', blocked: true },
+      tresen: { label: 'Service-Tresen (blockiert)', blocked: true },
+      baum: { label: 'Baum (blockiert)', blocked: true },
+      bank: { label: 'Bank (Sitzplatz — begehbar)', blocked: false },
+      checkin: { label: 'Check-in-Säule (begehbar)', blocked: false },
+      fahrer_ubahn: { label: 'U-Bahn-Führerstand (blockiert)', blocked: true },
+      fahrer_sbahn: { label: 'S-Bahn-Führerstand (blockiert)', blocked: true },
+      fahrer_bus: { label: 'Bus-Fahrerplatz (blockiert)', blocked: true },
+      steuer_faehre: { label: 'Fähren-Steuerstand (blockiert)', blocked: true },
+      poller: { label: 'Poller & Möwe (blockiert)', blocked: true },
+      sperre: { label: 'Kontroll-Sperre (blockiert)', blocked: true },
+      schliessfach: { label: 'Schließfächer (blockiert)', blocked: true },
+      infotafel: { label: 'Abfahrtstafel (blockiert)', blocked: true },
+      fahrer_metronom: { label: 'Metronom-Führerstand (blockiert)', blocked: true },
+      dombude: { label: 'Dom-Bude (blockiert)', blocked: true },
+      baustelle: { label: 'Baustellen-Bake (blockiert)', blocked: true },
+    };
+
+    function renderObjectSVG(type) {
+      const S = '#1e1e1e';
+      const svgs = {
+        // Cute chunky HVV red/silver Ticketautomat
+        automat: `
+          <rect x="14" y="8" width="72" height="84" rx="10" fill="#dfe4ea" stroke="${S}" stroke-width="3.8"/>
+          <path d="M14 18 C14 12, 18 8, 24 8 L76 8 C82 8, 86 12, 86 18 L86 28 L14 28 Z" fill="#e10019" stroke="${S}" stroke-width="3.6"/>
+          <text x="50" y="22.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">HVV</text>
+          <rect x="23" y="34" width="38" height="28" rx="4" fill="#63b3ed" stroke="${S}" stroke-width="3"/>
+          <line x1="28" y1="42" x2="55" y2="42" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <line x1="28" y1="50" x2="49" y2="50" stroke="#e2f2ff" stroke-width="2.8" stroke-linecap="round"/>
+          <rect x="66" y="36" width="12" height="14" rx="3" fill="#52c46b" stroke="${S}" stroke-width="2.5"/>
+          <circle cx="72" cy="57" r="4" fill="#f6c945" stroke="${S}" stroke-width="2.2"/>
+          <rect x="24" y="70" width="52" height="13" rx="3" fill="#2d3436" stroke="${S}" stroke-width="2.6"/>
+          <rect x="33" y="73" width="22" height="7" rx="1.5" fill="#fff"/>
+        `,
+        // Cute Service-Tresen with monitor & red HVV strip
+        tresen: `
+          <rect x="8" y="16" width="84" height="68" rx="9" fill="#f7f7f5" stroke="${S}" stroke-width="3.8"/>
+          <rect x="8" y="64" width="84" height="20" rx="5" fill="#e10019" stroke="${S}" stroke-width="3.5"/>
+          <rect x="20" y="25" width="34" height="24" rx="4" fill="#74c0fc" stroke="${S}" stroke-width="3"/>
+          <line x1="37" y1="49" x2="37" y2="57" stroke="${S}" stroke-width="3.5"/>
+          <line x1="27" y1="57" x2="47" y2="57" stroke="${S}" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="61" y="30" width="21" height="26" rx="4" fill="#ffd43b" stroke="${S}" stroke-width="2.8"/>
+          <line x1="65" y1="38" x2="78" y2="38" stroke="${S}" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="65" y1="45" x2="76" y2="45" stroke="${S}" stroke-width="2.4" stroke-linecap="round"/>
+          <text x="50" y="78" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">TICKETS</text>
+        `,
+        // Cute lush Murdoku-style tree
+        baum: `
+          <ellipse cx="52" cy="56" rx="38" ry="34" fill="rgba(0,0,0,0.12)"/>
+          <path d="M50 10 C64 10, 74 18, 76 28 C87 32, 91 45, 86 57 C90 69, 80 83, 66 84 C58 91, 42 91, 34 84 C20 83, 10 69, 14 57 C9 45, 13 32, 24 28 C26 18, 36 10, 50 10 Z" fill="#52b768" stroke="${S}" stroke-width="3.8" stroke-linejoin="round"/>
+          <path d="M50 16 C61 16, 68 23, 70 32 C79 36, 81 47, 76 56 C78 65, 70 75, 59 75 C52 80, 40 78, 35 71 C26 69, 21 59, 25 50 C22 40, 27 31, 35 28 C37 20, 43 16, 50 16 Z" fill="#74cf80"/>
+          <circle cx="42" cy="38" r="7" fill="#98e09e"/>
+          <circle cx="62" cy="52" r="5" fill="#3a9450"/>
+          <circle cx="46" cy="62" r="4.5" fill="#3a9450"/>
+        `,
+        // Cute inviting wooden station bench (standable/sittable!)
+        bank: `
+          <rect x="10" y="24" width="80" height="52" rx="9" fill="#c98a4b" stroke="${S}" stroke-width="3.6"/>
+          <line x1="12" y1="41" x2="88" y2="41" stroke="${S}" stroke-width="2.6"/>
+          <line x1="12" y1="59" x2="88" y2="59" stroke="${S}" stroke-width="2.6"/>
+          <rect x="10" y="24" width="11" height="52" rx="4" fill="#5c6670" stroke="${S}" stroke-width="3.2"/>
+          <rect x="79" y="24" width="11" height="52" rx="4" fill="#5c6670" stroke="${S}" stroke-width="3.2"/>
+          <rect x="26" y="30" width="48" height="6" rx="2" fill="#dfa569"/>
+        `,
+        // Cute HVV Check-in / NFC Terminal (standable!)
+        checkin: `
+          <circle cx="50" cy="50" r="39" fill="#d8f0ff" stroke="#005b9f" stroke-width="3.2" stroke-dasharray="7 5"/>
+          <rect x="33" y="16" width="34" height="54" rx="8" fill="#005b9f" stroke="${S}" stroke-width="3.5"/>
+          <rect x="39" y="23" width="22" height="19" rx="3" fill="#fff" stroke="${S}" stroke-width="2.2"/>
+          <!-- Contactless NFC Waves -->
+          <path d="M46 35 A5 5 0 0 1 54 35" fill="none" stroke="#005b9f" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M43 31 A9 9 0 0 1 57 31" fill="none" stroke="#005b9f" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="50" cy="54" r="7" fill="#52c46b" stroke="${S}" stroke-width="2.4"/>
+          <path d="M46.5 54 L49 56.5 L54 51.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="50" y="84" text-anchor="middle" font-size="10.5" font-weight="900" fill="#005b9f" font-family="system-ui, sans-serif">CHECK-IN</text>
+        `,
+        // Seamless interior DT5 U-Bahn Cockpit Console (sits inside full-room U-Bahn!)
+        fahrer_ubahn: `
+          <rect x="16" y="14" width="68" height="72" rx="12" fill="rgba(45,58,74,0.16)" stroke="${S}" stroke-width="3" stroke-dasharray="6 4"/>
+          <rect x="20" y="20" width="26" height="60" rx="7" fill="#3b4758" stroke="${S}" stroke-width="3.2"/>
+          <rect x="25" y="27" width="16" height="22" rx="3" fill="#63b3ed" stroke="${S}" stroke-width="2.2"/>
+          <circle cx="33" cy="63" r="6.5" fill="#f2c94c" stroke="${S}" stroke-width="2.4"/>
+          <rect x="52" y="32" width="26" height="36" rx="8" fill="#5c6b7a" stroke="${S}" stroke-width="3.2"/>
+          <rect x="68" y="30" width="12" height="40" rx="5" fill="#3b4758" stroke="${S}" stroke-width="2.8"/>
+          <rect x="46" y="10" width="32" height="17" rx="4" fill="#f59f00" stroke="${S}" stroke-width="2.4"/>
+          <text x="62" y="22.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1e1e1e" font-family="system-ui, sans-serif">U3</text>
+        `,
+        // Seamless interior S-Bahn Cockpit Console (sits inside full-room S-Bahn!)
+        fahrer_sbahn: `
+          <rect x="16" y="14" width="68" height="72" rx="12" fill="rgba(180,25,25,0.14)" stroke="${S}" stroke-width="3" stroke-dasharray="6 4"/>
+          <rect x="20" y="20" width="26" height="60" rx="7" fill="#3a3f47" stroke="${S}" stroke-width="3.2"/>
+          <rect x="25" y="27" width="16" height="22" rx="3" fill="#63b3ed" stroke="${S}" stroke-width="2.2"/>
+          <circle cx="33" cy="63" r="6.5" fill="#ffd43b" stroke="${S}" stroke-width="2.4"/>
+          <rect x="52" y="32" width="26" height="36" rx="8" fill="#59626e" stroke="${S}" stroke-width="3.2"/>
+          <rect x="68" y="30" width="12" height="40" rx="5" fill="#3a3f47" stroke="${S}" stroke-width="2.8"/>
+          <rect x="46" y="10" width="32" height="17" rx="4" fill="#2f9e44" stroke="${S}" stroke-width="2.4"/>
+          <text x="62" y="22.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">S1</text>
+        `,
+        // Seamless interior Bus Driver Seat + Steering Wheel + Cashbox (sits inside full-room Bus!)
+        fahrer_bus: `
+          <rect x="14" y="14" width="72" height="72" rx="12" fill="rgba(225,0,25,0.12)" stroke="${S}" stroke-width="3" stroke-dasharray="6 4"/>
+          <!-- Driver seat on left, wheel & ticket box facing right windshield -->
+          <rect x="20" y="30" width="24" height="38" rx="7" fill="#495057" stroke="${S}" stroke-width="3"/>
+          <rect x="16" y="28" width="11" height="42" rx="5" fill="#343a40" stroke="${S}" stroke-width="2.8"/>
+          <circle cx="62" cy="52" r="15" fill="none" stroke="${S}" stroke-width="5.5"/>
+          <circle cx="62" cy="52" r="15" fill="none" stroke="#f8f9fa" stroke-width="1.8"/>
+          <circle cx="62" cy="52" r="4.2" fill="${S}"/>
+          <line x1="62" y1="52" x2="52" y2="61" stroke="${S}" stroke-width="3.2"/>
+          <line x1="62" y1="52" x2="72" y2="61" stroke="${S}" stroke-width="3.2"/>
+          <rect x="52" y="16" width="24" height="16" rx="4" fill="#ffd43b" stroke="${S}" stroke-width="2.5"/>
+          <text x="64" y="28" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1e1e1e" font-family="system-ui, sans-serif">€</text>
+        `,
+        // Seamless interior HADAG Ferry Helm (Steuerstand inside full-room Ferry!)
+        steuer_faehre: `
+          <rect x="15" y="14" width="70" height="72" rx="12" fill="rgba(0,114,188,0.14)" stroke="${S}" stroke-width="3" stroke-dasharray="6 4"/>
+          <!-- Ship Wheel -->
+          <circle cx="48" cy="54" r="19" fill="none" stroke="#b8763b" stroke-width="6.5"/>
+          <circle cx="48" cy="54" r="19" fill="none" stroke="${S}" stroke-width="2.2"/>
+          <line x1="48" y1="29" x2="48" y2="79" stroke="#b8763b" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="23" y1="54" x2="73" y2="54" stroke="#b8763b" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="31" y1="37" x2="65" y2="71" stroke="#b8763b" stroke-width="3.6" stroke-linecap="round"/>
+          <line x1="65" y1="37" x2="31" y2="71" stroke="#b8763b" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="48" cy="54" r="5.5" fill="#f2c94c" stroke="${S}" stroke-width="2.4"/>
+          <rect x="24" y="11" width="52" height="16" rx="4" fill="#0072bc" stroke="${S}" stroke-width="2.4"/>
+          <text x="50" y="22.5" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">HADAG</text>
+        `,
+        // Cute Harbor Bollard + Chubby Hamburg Seagull!
+        poller: `
+          <ellipse cx="50" cy="76" rx="32" ry="13" fill="#5c6670" stroke="${S}" stroke-width="3.4"/>
+          <rect x="33" y="48" width="34" height="26" rx="6" fill="#3a4048" stroke="${S}" stroke-width="3.4"/>
+          <ellipse cx="50" cy="48" rx="22" ry="9" fill="#4f5761" stroke="${S}" stroke-width="3.4"/>
+          <!-- Rope coil -->
+          <path d="M27 68 Q50 76 73 68" fill="none" stroke="#deb887" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- Chubby Seagull perched on top -->
+          <ellipse cx="52" cy="36" rx="16" ry="11" fill="#ffffff" stroke="${S}" stroke-width="3"/>
+          <path d="M39 36 C45 31, 56 32, 62 39 C54 42, 44 41, 39 36 Z" fill="#a8b5c2" stroke="${S}" stroke-width="2"/>
+          <circle cx="65" cy="26" r="8.5" fill="#ffffff" stroke="${S}" stroke-width="3"/>
+          <polygon points="73,24 85,27 73,30" fill="#f59f00" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="67.5" cy="24.5" r="2" fill="${S}"/>
+        `,
+        // Cute Ticket Barrier Gate (Kontroll-Sperre)
+        sperre: `
+          <rect x="8" y="16" width="22" height="68" rx="6" fill="#cfd8e3" stroke="${S}" stroke-width="3.5"/>
+          <rect x="70" y="16" width="22" height="68" rx="6" fill="#cfd8e3" stroke="${S}" stroke-width="3.5"/>
+          <rect x="28" y="42" width="44" height="16" rx="4" fill="#e10019" stroke="${S}" stroke-width="3.2"/>
+          <line x1="38" y1="42" x2="46" y2="58" stroke="#fff" stroke-width="4"/>
+          <line x1="54" y1="42" x2="62" y2="58" stroke="#fff" stroke-width="4"/>
+          <circle cx="19" cy="30" r="5" fill="#e10019" stroke="${S}" stroke-width="2"/>
+          <circle cx="81" cy="30" r="5" fill="#52c46b" stroke="${S}" stroke-width="2"/>
+        `,
+        // Cute Station Lockers (Schließfächer)
+        schliessfach: `
+          <rect x="10" y="10" width="80" height="80" rx="8" fill="#4f8fa8" stroke="${S}" stroke-width="3.8"/>
+          <line x1="50" y1="10" x2="50" y2="90" stroke="${S}" stroke-width="3.2"/>
+          <line x1="10" y1="50" x2="90" y2="50" stroke="${S}" stroke-width="3.2"/>
+          <rect x="18" y="18" width="24" height="6" rx="2" fill="#d8eff7"/>
+          <rect x="58" y="18" width="24" height="6" rx="2" fill="#d8eff7"/>
+          <rect x="18" y="58" width="24" height="6" rx="2" fill="#d8eff7"/>
+          <rect x="58" y="58" width="24" height="6" rx="2" fill="#d8eff7"/>
+          <circle cx="41" cy="36" r="4" fill="#ffd43b" stroke="${S}" stroke-width="2"/>
+          <circle cx="81" cy="36" r="4" fill="#ffd43b" stroke="${S}" stroke-width="2"/>
+          <circle cx="41" cy="76" r="4" fill="#ffd43b" stroke="${S}" stroke-width="2"/>
+          <circle cx="81" cy="76" r="4" fill="#ffd43b" stroke="${S}" stroke-width="2"/>
+        `,
+        // Cute HVV Departure Board (Infotafel)
+        infotafel: `
+          <rect x="10" y="12" width="80" height="64" rx="8" fill="#1b3a5c" stroke="${S}" stroke-width="3.8"/>
+          <rect x="44" y="76" width="12" height="14" fill="#5c6670" stroke="${S}" stroke-width="3"/>
+          <rect x="28" y="86" width="44" height="6" rx="3" fill="#3a4048" stroke="${S}" stroke-width="2.5"/>
+          <rect x="18" y="21" width="14" height="11" rx="2.5" fill="#e10019"/>
+          <text x="25" y="29.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">M5</text>
+          <line x1="38" y1="26.5" x2="80" y2="26.5" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>
+          <rect x="18" y="39" width="14" height="11" rx="2.5" fill="#52c46b"/>
+          <text x="25" y="47.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">S1</text>
+          <line x1="38" y1="44.5" x2="72" y2="44.5" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>
+          <rect x="18" y="57" width="14" height="11" rx="2.5" fill="#f59f00"/>
+          <text x="25" y="65.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1e1e1e" font-family="system-ui, sans-serif">U3</text>
+          <line x1="38" y1="62.5" x2="76" y2="62.5" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>
+        `,
+        // Seamless interior Metronom RE3 Cockpit Console (Lüneburg!)
+        fahrer_metronom: `
+          <rect x="16" y="14" width="68" height="72" rx="12" fill="rgba(0,91,159,0.14)" stroke="${S}" stroke-width="3" stroke-dasharray="6 4"/>
+          <rect x="20" y="20" width="26" height="60" rx="7" fill="#005b9f" stroke="${S}" stroke-width="3.2"/>
+          <rect x="25" y="27" width="16" height="22" rx="3" fill="#ffd43b" stroke="${S}" stroke-width="2.2"/>
+          <circle cx="33" cy="63" r="6.5" fill="#74c0fc" stroke="${S}" stroke-width="2.4"/>
+          <rect x="52" y="32" width="26" height="36" rx="8" fill="#495057" stroke="${S}" stroke-width="3.2"/>
+          <rect x="68" y="30" width="12" height="40" rx="5" fill="#2b3036" stroke="${S}" stroke-width="2.8"/>
+          <rect x="44" y="10" width="36" height="17" rx="4" fill="#ffd43b" stroke="${S}" stroke-width="2.4"/>
+          <text x="62" y="22.5" text-anchor="middle" font-size="11" font-weight="900" fill="#00447c" font-family="system-ui, sans-serif">RE3</text>
+        `,
+        // Cute Red-White Striped Hamburger Dom Stall (Feldstraße / Dom!)
+        dombude: `
+          <rect x="12" y="28" width="76" height="60" rx="7" fill="#fff5e6" stroke="${S}" stroke-width="3.6"/>
+          <rect x="20" y="48" width="60" height="22" rx="4" fill="#4a3728" stroke="${S}" stroke-width="2.6"/>
+          <rect x="26" y="54" width="14" height="12" rx="2" fill="#f783ac"/>
+          <rect x="44" y="52" width="14" height="14" rx="2" fill="#ffd43b"/>
+          <rect x="62" y="55" width="12" height="11" rx="2" fill="#63e6be"/>
+          <!-- Striped Awning -->
+          <path d="M8 32 L14 12 L86 12 L92 32 Z" fill="#e10019" stroke="${S}" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M26 12 L24 32 L40 32 L40 12 Z" fill="#ffffff"/>
+          <path d="M60 12 L60 32 L76 32 L74 12 Z" fill="#ffffff"/>
+          <path d="M8 32 L14 12 L86 12 L92 32 Z" fill="none" stroke="${S}" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="20" cy="36" r="3.2" fill="#ffe066" stroke="${S}" stroke-width="1.8"/>
+          <circle cx="50" cy="36" r="3.2" fill="#ffe066" stroke="${S}" stroke-width="1.8"/>
+          <circle cx="80" cy="36" r="3.2" fill="#ffe066" stroke="${S}" stroke-width="1.8"/>
+          <text x="50" y="83" text-anchor="middle" font-size="10.5" font-weight="900" fill="#c92a2a" font-family="system-ui, sans-serif">DOM</text>
+        `,
+        // Cute Orange-White Striped Baustelle Barrier (Diebsteich!)
+        baustelle: `
+          <rect x="12" y="28" width="76" height="22" rx="4" fill="#ffffff" stroke="${S}" stroke-width="3.5"/>
+          <polygon points="22,28 36,28 28,50 14,50" fill="#ff6b00"/>
+          <polygon points="48,28 62,28 54,50 40,50" fill="#ff6b00"/>
+          <polygon points="74,28 86,28 80,50 66,50" fill="#ff6b00"/>
+          <rect x="12" y="28" width="76" height="22" rx="4" fill="none" stroke="${S}" stroke-width="3.5"/>
+          <rect x="22" y="50" width="9" height="32" rx="3" fill="#495057" stroke="${S}" stroke-width="2.8"/>
+          <rect x="69" y="50" width="9" height="32" rx="3" fill="#495057" stroke="${S}" stroke-width="2.8"/>
+          <rect x="14" y="78" width="25" height="9" rx="3" fill="#2b3036" stroke="${S}" stroke-width="2.6"/>
+          <rect x="61" y="78" width="25" height="9" rx="3" fill="#2b3036" stroke="${S}" stroke-width="2.6"/>
+          <!-- Warning Beacon -->
+          <circle cx="50" cy="18" r="8" fill="#ffd43b" stroke="${S}" stroke-width="2.8"/>
+        `,
+      };
+      return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${svgs[type] || ''}</svg>`;
+    }
+
+    // =========================================================================
+    // 2B. FULL-ROOM UNIFIED VEHICLE SVGS (SPANS THE ENTIRE VEHICLE ROOM!)
+    // =========================================================================
+    function renderVehicleBackdropSVG(kind, cols, rows) {
+      const W = cols * 100;
+      const H = rows * 100;
+      const S = '#1e1e1e';
+
+      if (kind === 'ubahn') {
+        // Hamburg DT5 U-Bahn (silver-white body + red Hochbahn accent, nose on left!)
+        const sleepers = [];
+        for (let x = 18; x < W; x += 32) {
+          sleepers.push(`<rect x="${x}" y="8" width="10" height="${H - 16}" rx="2" fill="#bcc4ce"/>`);
+        }
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Track bed & rails -->
+          <rect width="${W}" height="${H}" fill="#d6dce4"/>
+          ${sleepers.join('')}
+          <line x1="0" y1="22" x2="${W}" y2="22" stroke="#7d8794" stroke-width="5"/>
+          <line x1="0" y1="${H - 22}" x2="${W}" y2="${H - 22}" stroke="#7d8794" stroke-width="5"/>
+          <!-- Coupler on right end -->
+          <rect x="${W - 14}" y="${H / 2 - 14}" width="16" height="28" rx="4" fill="#4a5568" stroke="${S}" stroke-width="3"/>
+          <!-- Full-room DT5 Train Car Chassis -->
+          <path d="M 42 12 L ${W - 16} 12 Q ${W - 8} 12 ${W - 8} 20 L ${W - 8} ${H - 20} Q ${W - 8} ${H - 12} ${W - 16} ${H - 12} L 42 ${H - 12} Q 10 ${H - 12} 8 ${H / 2} Q 10 12 42 12 Z" fill="#f1f4f8" stroke="${S}" stroke-width="4.5" stroke-linejoin="round"/>
+          <!-- Red Hochbahn DT5 outer trim & door strips -->
+          <path d="M 42 16 L ${W - 16} 16 L ${W - 16} 27 L 36 27 Q 22 27 18 35 Q 20 16 42 16 Z" fill="#e10019"/>
+          <path d="M 42 ${H - 16} L ${W - 16} ${H - 16} L ${W - 16} ${H - 27} L 36 ${H - 27} Q 22 ${H - 27} 18 ${H - 35} Q 20 ${H - 16} 42 ${H - 16} Z" fill="#e10019"/>
+          <!-- Interior passenger floor -->
+          <path d="M 48 28 L ${W - 18} 28 L ${W - 18} ${H - 28} L 48 ${H - 28} Q 28 ${H - 28} 28 ${H / 2} Q 28 28 48 28 Z" fill="#eef3f8" stroke="${S}" stroke-width="2.5"/>
+          <!-- Subtle aisle stripe & side windows -->
+          <rect x="96" y="${H / 2 - 14}" width="${W - 122}" height="28" rx="6" fill="rgba(0,91,159,0.08)"/>
+          <rect x="${W / 2 - 28}" y="12" width="56" height="14" rx="4" fill="#74c0fc" stroke="${S}" stroke-width="2.6"/>
+          <rect x="${W / 2 - 28}" y="${H - 26}" width="56" height="14" rx="4" fill="#74c0fc" stroke="${S}" stroke-width="2.6"/>
+          <!-- Curved front windshield on left -->
+          <path d="M 36 28 Q 14 40 14 ${H / 2} Q 14 ${H - 40} 36 ${H - 28} L 44 ${H - 38} Q 28 ${H / 2} 44 38 Z" fill="#4aa3df" stroke="${S}" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Glowing headlights on nose -->
+          <ellipse cx="14" cy="48" rx="5" ry="9" fill="#ffe066" stroke="${S}" stroke-width="2.2"/>
+          <ellipse cx="14" cy="${H - 48}" rx="5" ry="9" fill="#ffe066" stroke="${S}" stroke-width="2.2"/>
+          <!-- Subtle side passenger seats along walls -->
+          <rect x="112" y="29" width="26" height="12" rx="3" fill="#d9534f" opacity="0.45"/>
+          <rect x="${W - 62}" y="29" width="26" height="12" rx="3" fill="#d9534f" opacity="0.45"/>
+          <rect x="112" y="${H - 41}" width="26" height="12" rx="3" fill="#d9534f" opacity="0.45"/>
+          <rect x="${W - 62}" y="${H - 41}" width="26" height="12" rx="3" fill="#d9534f" opacity="0.45"/>
+        </svg>`;
+      }
+
+      if (kind === 'sbahn') {
+        // Hamburg Traffic-Red S-Bahn (nose on left!)
+        const sleepers = [];
+        for (let x = 18; x < W; x += 32) {
+          sleepers.push(`<rect x="${x}" y="8" width="10" height="${H - 16}" rx="2" fill="#c3c8cf"/>`);
+        }
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="${W}" height="${H}" fill="#d9dde2"/>
+          ${sleepers.join('')}
+          <line x1="0" y1="22" x2="${W}" y2="22" stroke="#7d8794" stroke-width="5"/>
+          <line x1="0" y1="${H - 22}" x2="${W}" y2="${H - 22}" stroke="#7d8794" stroke-width="5"/>
+          <rect x="${W - 14}" y="${H / 2 - 14}" width="16" height="28" rx="4" fill="#4a5568" stroke="${S}" stroke-width="3"/>
+          <!-- Full-room Red S-Bahn Chassis -->
+          <path d="M 38 11 L ${W - 14} 11 Q ${W - 7} 11 ${W - 7} 19 L ${W - 7} ${H - 19} Q ${W - 7} ${H - 11} ${W - 14} ${H - 11} L 38 ${H - 11} Q 9 ${H - 11} 8 ${H / 2} Q 9 11 38 11 Z" fill="#d92626" stroke="${S}" stroke-width="4.5" stroke-linejoin="round"/>
+          <!-- Interior light floor -->
+          <path d="M 46 27 L ${W - 18} 27 L ${W - 18} ${H - 27} L 46 ${H - 27} Q 27 ${H - 27} 27 ${H / 2} Q 27 27 46 27 Z" fill="#fdf2f2" stroke="${S}" stroke-width="2.6"/>
+          <!-- Iconic white S-Bahn side doors (2 pairs) -->
+          <rect x="115" y="11" width="54" height="15" rx="4" fill="#ffffff" stroke="${S}" stroke-width="2.6"/>
+          <rect x="${W - 115}" y="11" width="54" height="15" rx="4" fill="#ffffff" stroke="${S}" stroke-width="2.6"/>
+          <rect x="115" y="${H - 26}" width="54" height="15" rx="4" fill="#ffffff" stroke="${S}" stroke-width="2.6"/>
+          <rect x="${W - 115}" y="${H - 26}" width="54" height="15" rx="4" fill="#ffffff" stroke="${S}" stroke-width="2.6"/>
+          <!-- Center aisle -->
+          <rect x="96" y="${H / 2 - 14}" width="${W - 122}" height="28" rx="6" fill="rgba(217,38,38,0.08)"/>
+          <!-- Panoramic S-Bahn windshield on left -->
+          <path d="M 35 28 Q 14 42 14 ${H / 2} Q 14 ${H - 42} 35 ${H - 28} L 43 ${H - 38} Q 28 ${H / 2} 43 38 Z" fill="#4aa3df" stroke="${S}" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Headlights -->
+          <circle cx="15" cy="46" r="6" fill="#ffe066" stroke="${S}" stroke-width="2.2"/>
+          <circle cx="15" cy="${H - 46}" r="6" fill="#ffe066" stroke="${S}" stroke-width="2.2"/>
+          <!-- Subtle seat hints -->
+          <rect x="195" y="29" width="28" height="12" rx="3" fill="#2b5580" opacity="0.35"/>
+          <rect x="195" y="${H - 41}" width="28" height="12" rx="3" fill="#2b5580" opacity="0.35"/>
+        </svg>`;
+      }
+
+      if (kind === 'bus') {
+        // Hamburg Hochbahn-Bus / MetroBus (red & white chassis, front windshield on RIGHT!)
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Street asphalt background -->
+          <rect width="${W}" height="${H}" fill="#d7dbe0"/>
+          <line x1="14" y1="6" x2="${W - 14}" y2="6" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="14 12" opacity="0.55"/>
+          <!-- Cute bus wheels peeking out top & bottom -->
+          <rect x="52" y="4" width="44" height="12" rx="5" fill="#2b3036" stroke="${S}" stroke-width="2.8"/>
+          <rect x="${W - 96}" y="4" width="44" height="12" rx="5" fill="#2b3036" stroke="${S}" stroke-width="2.8"/>
+          <rect x="52" y="${H - 16}" width="44" height="12" rx="5" fill="#2b3036" stroke="${S}" stroke-width="2.8"/>
+          <rect x="${W - 96}" y="${H - 16}" width="44" height="12" rx="5" fill="#2b3036" stroke="${S}" stroke-width="2.8"/>
+          <!-- Side mirrors at right front -->
+          <path d="M ${W - 22} 14 L ${W - 6} 5 L ${W - 2} 14 L ${W - 14} 20 Z" fill="#2b3036" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M ${W - 22} ${H - 14} L ${W - 6} ${H - 5} L ${W - 2} ${H - 14} L ${W - 14} ${H - 20} Z" fill="#2b3036" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Full-room Red Hochbahn Bus Body -->
+          <rect x="10" y="13" width="${W - 20}" height="${H - 26}" rx="20" fill="#e10019" stroke="${S}" stroke-width="4.5"/>
+          <!-- Crisp white Hochbahn interior cabin -->
+          <rect x="24" y="27" width="${W - 56}" height="${H - 54}" rx="12" fill="#fff7f7" stroke="${S}" stroke-width="2.6"/>
+          <!-- Center aisle -->
+          <rect x="34" y="${H / 2 - 14}" width="${W - 118}" height="28" rx="6" fill="rgba(225,0,25,0.08)"/>
+          <!-- Front panoramic windshield on RIGHT -->
+          <path d="M ${W - 36} 26 Q ${W - 14} 38 ${W - 14} ${H / 2} Q ${W - 14} ${H - 38} ${W - 36} ${H - 26} L ${W - 43} ${H - 36} Q ${W - 28} ${H / 2} ${W - 43} 36 Z" fill="#74c0fc" stroke="${S}" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Rear window on LEFT -->
+          <rect x="14" y="42" width="10" height="${H - 84}" rx="4" fill="#74c0fc" stroke="${S}" stroke-width="2.5"/>
+          <!-- Yellow headlights (right) & red taillights (left) -->
+          <ellipse cx="${W - 12}" cy="44" rx="4.5" ry="9" fill="#ffe066" stroke="${S}" stroke-width="2.2"/>
+          <ellipse cx="${W - 12}" cy="${H - 44}" rx="4.5" ry="9" fill="#ffe066" stroke="${S}" stroke-width="2.2"/>
+          <rect x="8" y="34" width="6" height="18" rx="2.5" fill="#ff6b6b" stroke="${S}" stroke-width="2"/>
+          <rect x="8" y="${H - 52}" width="6" height="18" rx="2.5" fill="#ff6b6b" stroke="${S}" stroke-width="2"/>
+          <!-- Boarding doors on top side (curbside) -->
+          <rect x="44" y="13" width="46" height="13" rx="3" fill="#ffffff" stroke="${S}" stroke-width="2.5"/>
+          <line x1="67" y1="13" x2="67" y2="26" stroke="${S}" stroke-width="2.2"/>
+          <rect x="${W - 118}" y="13" width="46" height="13" rx="3" fill="#ffffff" stroke="${S}" stroke-width="2.5"/>
+          <line x1="${W - 95}" y1="13" x2="${W - 95}" y2="26" stroke="${S}" stroke-width="2.2"/>
+          <!-- Subtle red passenger seats along bottom edge -->
+          <rect x="42" y="${H - 40}" width="26" height="11" rx="3" fill="#e10019" opacity="0.32"/>
+          <rect x="115" y="${H - 40}" width="26" height="11" rx="3" fill="#e10019" opacity="0.32"/>
+          ${cols >= 4 ? `<rect x="215" y="${H - 40}" width="26" height="11" rx="3" fill="#e10019" opacity="0.32"/>` : ''}
+        </svg>`;
+      }
+
+      if (kind === 'ferry') {
+        // Hamburg HADAG Harbor Ferry (bow on LEFT, floating in cute Elbe water!)
+        const waves = [];
+        for (let x = 18; x < W - 20; x += 68) {
+          waves.push(`<path d="M ${x} 10 Q ${x + 14} 4 ${x + 28} 10" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.7"/>`);
+          waves.push(`<path d="M ${x + 20} ${H - 9} Q ${x + 34} ${H - 15} ${x + 48} ${H - 9}" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.7"/>`);
+        }
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Elbe water -->
+          <rect width="${W}" height="${H}" fill="#9ad4f2"/>
+          ${waves.join('')}
+          <!-- Full-room HADAG Ferry Hull (maritime blue outer hull, pointed bow left!) -->
+          <path d="M 80 14 L ${W - 30} 14 Q ${W - 10} 14 ${W - 10} 40 L ${W - 10} ${H - 40} Q ${W - 10} ${H - 14} ${W - 30} ${H - 14} L 80 ${H - 14} Q 26 ${H - 18} 8 ${H / 2} Q 26 18 80 14 Z" fill="#0072bc" stroke="${S}" stroke-width="4.5" stroke-linejoin="round"/>
+          <!-- Crisp white ferry deck -->
+          <path d="M 84 26 L ${W - 26} 26 Q ${W - 20} 26 ${W - 20} 38 L ${W - 20} ${H - 38} Q ${W - 20} ${H - 26} ${W - 26} ${H - 26} L 84 ${H - 26} Q 42 ${H - 30} 24 ${H / 2} Q 42 30 84 26 Z" fill="#f3f9fd" stroke="${S}" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Subtle cabin deck planks -->
+          <line x1="95" y1="68" x2="${W - 30}" y2="68" stroke="rgba(0,114,188,0.12)" stroke-width="2"/>
+          <line x1="95" y1="132" x2="${W - 30}" y2="132" stroke="rgba(0,114,188,0.12)" stroke-width="2"/>
+          <!-- Boarding gangway ramp on top edge (connects to Anleger!) -->
+          <rect x="220" y="6" width="60" height="19" rx="4" fill="#d9c6a5" stroke="${S}" stroke-width="2.8"/>
+          <line x1="232" y1="11" x2="268" y2="11" stroke="#8a7456" stroke-width="2.2"/>
+          <line x1="232" y1="18" x2="268" y2="18" stroke="#8a7456" stroke-width="2.2"/>
+          <!-- Cute orange/white life buoy on stern rail -->
+          <circle cx="${W - 28}" cy="34" r="10" fill="#ff6b35" stroke="${S}" stroke-width="2.5"/>
+          <circle cx="${W - 28}" cy="34" r="4.5" fill="#f3f9fd" stroke="${S}" stroke-width="2"/>
+          <!-- Bow anchor deck mark -->
+          <path d="M 46 ${H / 2 - 22} Q 26 ${H / 2} 46 ${H / 2 + 22}" fill="none" stroke="#0072bc" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Side cabin windows -->
+          <rect x="118" y="14" width="76" height="11" rx="4" fill="#a5d8ff" stroke="${S}" stroke-width="2.2"/>
+          <rect x="310" y="14" width="76" height="11" rx="4" fill="#a5d8ff" stroke="${S}" stroke-width="2.2"/>
+          <rect x="118" y="${H - 25}" width="76" height="11" rx="4" fill="#a5d8ff" stroke="${S}" stroke-width="2.2"/>
+          <rect x="310" y="${H - 25}" width="76" height="11" rx="4" fill="#a5d8ff" stroke="${S}" stroke-width="2.2"/>
+        </svg>`;
+      }
+
+      if (kind === 'metronom') {
+        // Iconic Yellow-Blue Metronom RE3 Double-Decker Train (Lüneburg, nose on LEFT!)
+        const sleepers = [];
+        for (let x = 18; x < W; x += 32) {
+          sleepers.push(`<rect x="${x}" y="8" width="10" height="${H - 16}" rx="2" fill="#c3c8cf"/>`);
+        }
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="${W}" height="${H}" fill="#d9dde2"/>
+          ${sleepers.join('')}
+          <line x1="0" y1="22" x2="${W}" y2="22" stroke="#7d8794" stroke-width="5"/>
+          <line x1="0" y1="${H - 22}" x2="${W}" y2="${H - 22}" stroke="#7d8794" stroke-width="5"/>
+          <rect x="${W - 14}" y="${H / 2 - 14}" width="16" height="28" rx="4" fill="#4a5568" stroke="${S}" stroke-width="3"/>
+          <!-- Yellow Metronom Chassis with Royal Blue Roof/Trim -->
+          <path d="M 40 11 L ${W - 14} 11 Q ${W - 7} 11 ${W - 7} 19 L ${W - 7} ${H - 19} Q ${W - 7} ${H - 11} ${W - 14} ${H - 11} L 40 ${H - 11} Q 9 ${H - 11} 8 ${H / 2} Q 9 11 40 11 Z" fill="#f7c924" stroke="${S}" stroke-width="4.5" stroke-linejoin="round"/>
+          <!-- Metronom Royal Blue Stripes -->
+          <path d="M 42 15 L ${W - 16} 15 L ${W - 16} 26 L 36 26 Q 22 26 18 34 Q 20 15 42 15 Z" fill="#005b9f"/>
+          <path d="M 42 ${H - 15} L ${W - 16} ${H - 15} L ${W - 16} ${H - 26} L 36 ${H - 26} Q 22 ${H - 26} 18 ${H - 34} Q 20 ${H - 15} 42 ${H - 15} Z" fill="#005b9f"/>
+          <!-- Interior Light Deck -->
+          <path d="M 46 27 L ${W - 18} 27 L ${W - 18} ${H - 27} L 46 ${H - 27} Q 27 ${H - 27} 27 ${H / 2} Q 27 27 46 27 Z" fill="#fdfbf2" stroke="${S}" stroke-width="2.6"/>
+          <!-- Side Doors -->
+          <rect x="132" y="11" width="52" height="14" rx="4" fill="#ffd43b" stroke="${S}" stroke-width="2.5"/>
+          <rect x="${W - 130}" y="11" width="52" height="14" rx="4" fill="#ffd43b" stroke="${S}" stroke-width="2.5"/>
+          <rect x="132" y="${H - 25}" width="52" height="14" rx="4" fill="#ffd43b" stroke="${S}" stroke-width="2.5"/>
+          <rect x="${W - 130}" y="${H - 25}" width="52" height="14" rx="4" fill="#ffd43b" stroke="${S}" stroke-width="2.5"/>
+          <!-- Center aisle -->
+          <rect x="96" y="${H / 2 - 14}" width="${W - 122}" height="28" rx="6" fill="rgba(0,91,159,0.08)"/>
+          <!-- Panoramic windshield on LEFT -->
+          <path d="M 35 28 Q 14 42 14 ${H / 2} Q 14 ${H - 42} 35 ${H - 28} L 43 ${H - 38} Q 28 ${H / 2} 43 38 Z" fill="#4aa3df" stroke="${S}" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="15" cy="46" r="6" fill="#fff3bf" stroke="${S}" stroke-width="2.2"/>
+          <circle cx="15" cy="${H - 46}" r="6" fill="#fff3bf" stroke="${S}" stroke-width="2.2"/>
+          <!-- Subtle blue seat rows -->
+          <rect x="220" y="29" width="28" height="12" rx="3" fill="#005b9f" opacity="0.32"/>
+          <rect x="315" y="29" width="28" height="12" rx="3" fill="#005b9f" opacity="0.32"/>
+          <rect x="220" y="${H - 41}" width="28" height="12" rx="3" fill="#005b9f" opacity="0.32"/>
+          <rect x="315" y="${H - 41}" width="28" height="12" rx="3" fill="#005b9f" opacity="0.32"/>
+        </svg>`;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // 3. PUZZLE DEFINITIONS (MATHEMATICALLY VERIFIED — EXACTLY 1 SOLUTION EACH)
+    // =========================================================================
+    const PUZZLES = [
+      {
+        id: 'jungfernstieg',
+        tabLabel: 'Jungfernstieg',
+        diffLabel: 'Leicht',
+        diffClass: 'diff-easy',
+        title: 'Fall 1: Mord am Fahrkartenautomat (Jungfernstieg)',
+        story: 'Kurz vor dem Tarifwechsel am Jungfernstieg wird Ticketprüfer Sönke leblos gefunden — sein mobiles Prüfgerät zeigt nur noch „Ungültiger Fahrausweis“. Alle sieben Personen hielten sich rund um U-Bahn, Schalterhalle und Hochbahn-Bus auf. Finde heraus, wo jeder stand — und wer allein mit Sönke war!',
+        solvedText: 'Maike hatte ihre abgelaufene Monatskarte mit einem geschickt gebastelten QR-Code überklebt. Als Sönke sie hinten im Hochbahn-Bus allein stellte, zog sie die Notbremse — und beging die Tat, bevor die Türen am Rathausmarkt öffneten.',
+        rooms: {
+          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
+          SV: { name: 'HVV-Service' },
+          BS: { name: 'Bahnsteig' },
+          SH: { name: 'Schalterhalle' },
+          VP: { name: 'Vorplatz' },
+          BU: { name: 'Hochbahn-Bus', vehicle: 'bus' },
+        },
+        roomRows: [
+          ['UB', 'UB', 'UB', 'SV', 'SV', 'SV', 'SV'],
+          ['UB', 'UB', 'UB', 'SV', 'SV', 'SV', 'SV'],
+          ['BS', 'BS', 'BS', 'BS', 'SH', 'SH', 'SH'],
+          ['BS', 'BS', 'BS', 'BS', 'SH', 'SH', 'SH'],
+          ['VP', 'VP', 'VP', 'VP', 'SH', 'SH', 'SH'],
+          ['VP', 'VP', 'VP', 'BU', 'BU', 'BU', 'BU'],
+          ['VP', 'VP', 'VP', 'BU', 'BU', 'BU', 'BU'],
+        ],
+        objects: [
+          { r: 0, c: 0, type: 'fahrer_ubahn', blocked: true },
+          { r: 0, c: 5, type: 'tresen', blocked: true },
+          { r: 0, c: 6, type: 'tresen', blocked: true },
+          { r: 2, c: 1, type: 'bank', blocked: false },
+          { r: 2, c: 3, type: 'automat', blocked: true },
+          { r: 3, c: 4, type: 'automat', blocked: true },
+          { r: 4, c: 5, type: 'automat', blocked: true },
+          { r: 4, c: 2, type: 'baum', blocked: true },
+          { r: 5, c: 1, type: 'baum', blocked: true },
+          { r: 6, c: 1, type: 'baum', blocked: true },
+          { r: 5, c: 3, type: 'checkin', blocked: false },
+          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+        ],
+        people: [
+          {
+            id: 'hannes',
+            name: 'Hannes',
+            color: '#95d89e',
+            clue: 'Er war in der <strong>U-Bahn</strong>. Er war genau eine <strong>Spalte östlich</strong> von jemandem auf einer <strong>Bank</strong>.',
+          },
+          {
+            id: 'maike',
+            name: 'Maike',
+            color: '#c6b7dc',
+            clue: 'Sie war im <strong>Hochbahn-Bus</strong>, genau eine <strong>Spalte westlich</strong> von <strong>Freja</strong> und <strong>nicht neben</strong> dem <strong>Fahrerplatz</strong>.',
+          },
+          {
+            id: 'jan',
+            name: 'Jan',
+            color: '#f2dc94',
+            clue: 'Er war im <strong>HVV-Service</strong> und <strong>nicht neben</strong> einem <strong>Tresen</strong>. Er war genau eine <strong>Zeile nördlich</strong> von <strong>Hannes</strong>.',
+          },
+          {
+            id: 'freja',
+            name: 'Freja',
+            color: '#a6d4e6',
+            clue: 'Sie war in der <strong>Schalterhalle</strong>. Sie war <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.',
+          },
+          {
+            id: 'kalle',
+            name: 'Kalle',
+            color: '#d5c5b2',
+            clue: 'Er saß auf der <strong>Bank</strong>.',
+          },
+          {
+            id: 'tabea',
+            name: 'Tabea',
+            color: '#f1c2ab',
+            clue: 'Sie war auf dem <strong>Vorplatz</strong>. Sie war <strong>nicht neben</strong> einem <strong>Baum</strong>.',
+          },
+          {
+            id: 'soenke',
+            name: 'Sönke',
+            color: '#b4c5d6',
+            isVictim: true,
+            clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.',
+          },
+        ],
+        solution: {
+          kalle: [2, 1],
+          hannes: [1, 2],
+          jan: [0, 3],
+          freja: [3, 6],
+          tabea: [4, 0],
+          maike: [5, 5],
+          soenke: [6, 4],
+        },
+        murdererId: 'maike',
+      },
+
+      {
+        id: 'landungsbruecken',
+        tabLabel: 'Landungsbrücken',
+        diffLabel: 'Mittel',
+        diffClass: 'diff-medium',
+        title: 'Fall 2: Kein Ticket über Bord (Landungsbrücken)',
+        story: 'Zwischen U3-Zugang, Ticket-Kiosk und HADAG-Fähre Linie 62 wird Fähr-Kontrolleur Fiete kurz vor dem Ablegen ermordet aufgefunden. Seine letzte Notiz lautet: „Deutschlandticket doppelt gescannt!“. Kombiniere die Aussagen und finde den Täter!',
+        solvedText: 'Lasse wollte mit einem gefälschten Screenshot an Bord der HADAG-Fähre 62 nach Finkenwerder entwischen. Als Fiete ihn zwischen Steuerstand und Sitzbank allein erwischte, ließ Lasse ihn nicht mehr von Bord gehen.',
+        rooms: {
+          UG: { name: 'U3-Zugang' },
+          PR: { name: 'Promenade' },
+          KI: { name: 'Ticket-Kiosk' },
+          BU: { name: 'Hochbahn-Bus', vehicle: 'bus' },
+          AN: { name: 'Anleger' },
+          FA: { name: 'HADAG-Fähre', vehicle: 'ferry' },
+          EL: { name: 'Elbkai' },
+        },
+        roomRows: [
+          ['UG', 'UG', 'UG', 'PR', 'PR', 'KI', 'KI'],
+          ['UG', 'UG', 'UG', 'PR', 'PR', 'KI', 'KI'],
+          ['BU', 'BU', 'BU', 'PR', 'PR', 'KI', 'KI'],
+          ['BU', 'BU', 'BU', 'PR', 'PR', 'AN', 'AN'],
+          ['AN', 'AN', 'AN', 'AN', 'AN', 'AN', 'AN'],
+          ['FA', 'FA', 'FA', 'FA', 'FA', 'EL', 'EL'],
+          ['FA', 'FA', 'FA', 'FA', 'FA', 'EL', 'EL'],
+        ],
+        objects: [
+          { r: 0, c: 1, type: 'automat', blocked: true },
+          { r: 0, c: 6, type: 'tresen', blocked: true },
+          { r: 1, c: 1, type: 'checkin', blocked: false },
+          { r: 1, c: 6, type: 'tresen', blocked: true },
+          { r: 2, c: 2, type: 'fahrer_bus', blocked: true },
+          { r: 2, c: 4, type: 'automat', blocked: true },
+          { r: 3, c: 1, type: 'bank', blocked: false },
+          { r: 4, c: 2, type: 'automat', blocked: true },
+          { r: 4, c: 5, type: 'checkin', blocked: false },
+          { r: 5, c: 0, type: 'steuer_faehre', blocked: true },
+          { r: 5, c: 6, type: 'poller', blocked: true },
+          { r: 6, c: 4, type: 'bank', blocked: false },
+          { r: 6, c: 5, type: 'poller', blocked: true },
+        ],
+        people: [
+          {
+            id: 'wiebke',
+            name: 'Wiebke',
+            color: '#b7dba2',
+            clue: 'Sie stand an einer <strong>Check-in-Säule</strong>.',
+          },
+          {
+            id: 'bente',
+            name: 'Bente',
+            color: '#9bd9c8',
+            clue: 'Sie war im <strong>Ticket-Kiosk</strong>. Sie war genau eine <strong>Spalte östlich</strong> von <strong>Wiebke</strong>.',
+          },
+          {
+            id: 'nele',
+            name: 'Nele',
+            color: '#ecb7c5',
+            clue: 'Sie war auf der <strong>Promenade</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und genau eine <strong>Spalte westlich</strong> von jemandem auf dem <strong>Anleger</strong>.',
+          },
+          {
+            id: 'oskar',
+            name: 'Oskar',
+            color: '#c9b8e0',
+            clue: 'Er war zusammen mit <strong>Nele</strong> und genau eine <strong>Zeile südlich</strong> von ihr.',
+          },
+          {
+            id: 'marten',
+            name: 'Marten',
+            color: '#e9c78f',
+            clue: 'Er war im <strong>Hochbahn-Bus</strong> und saß <strong>nicht</strong> auf einer <strong>Bank</strong>.',
+          },
+          {
+            id: 'lasse',
+            name: 'Lasse',
+            color: '#f0c4a0',
+            clue: 'Er war <strong>nicht zusammen</strong> mit <strong>Nele</strong> und stand <strong>neben</strong> einem <strong>Ticketautomaten</strong>.',
+          },
+          {
+            id: 'fiete',
+            name: 'Fiete',
+            color: '#b4c5d6',
+            isVictim: true,
+            clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.',
+          },
+        ],
+        solution: {
+          wiebke: [4, 5],
+          bente: [2, 6],
+          nele: [0, 4],
+          oskar: [1, 3],
+          marten: [3, 0],
+          lasse: [5, 2],
+          fiete: [6, 1],
+        },
+        murdererId: 'lasse',
+      },
+
+      {
+        id: 'hauptbahnhof',
+        tabLabel: 'Hbf & ZOB',
+        diffLabel: 'Schwer',
+        diffClass: 'diff-hard',
+        title: 'Fall 3: Endstation Tarifzone AB (Hauptbahnhof & ZOB)',
+        story: 'Im Feierabend-Trubel zwischen S-Bahn, Reisezentrum, Wandelhalle und MetroBus M5 wird Tarif-Prüferin Gesa tot entdeckt. Kein einziger Hinweis nennt direkt einen festen Platz — nur eiskalte Logik und die Regel, dass Gesa allein mit dem Mörder war, führen zur Lösung!',
+        solvedText: 'Eike hatte im großen Stil Tageskarten-Rückerstattungen manipuliert. In der Kontrollzone zwischen S-Bahn und ZOB-Vorplatz schnitt Gesa ihm allein den Weg ab — doch Eike verschwand spurlos im nächsten Zug.',
+        rooms: {
+          SB: { name: 'S-Bahn', vehicle: 'sbahn' },
+          RZ: { name: 'Reisezentrum' },
+          KZ: { name: 'Kontrollzone' },
+          WH: { name: 'Wandelhalle' },
+          VP: { name: 'ZOB-Vorplatz' },
+          MB: { name: 'MetroBus', vehicle: 'bus' },
+        },
+        roomRows: [
+          ['SB', 'SB', 'SB', 'SB', 'RZ', 'RZ', 'RZ'],
+          ['SB', 'SB', 'SB', 'SB', 'RZ', 'RZ', 'RZ'],
+          ['KZ', 'KZ', 'KZ', 'WH', 'WH', 'WH', 'WH'],
+          ['KZ', 'KZ', 'KZ', 'WH', 'WH', 'WH', 'WH'],
+          ['VP', 'VP', 'VP', 'WH', 'WH', 'WH', 'WH'],
+          ['VP', 'VP', 'VP', 'MB', 'MB', 'MB', 'MB'],
+          ['VP', 'VP', 'VP', 'MB', 'MB', 'MB', 'MB'],
+        ],
+        objects: [
+          { r: 0, c: 0, type: 'fahrer_sbahn', blocked: true },
+          { r: 0, c: 4, type: 'tresen', blocked: true },
+          { r: 0, c: 6, type: 'tresen', blocked: true },
+          { r: 1, c: 4, type: 'automat', blocked: true },
+          { r: 2, c: 2, type: 'sperre', blocked: true },
+          { r: 2, c: 5, type: 'schliessfach', blocked: true },
+          { r: 2, c: 6, type: 'schliessfach', blocked: true },
+          { r: 3, c: 3, type: 'automat', blocked: true },
+          { r: 4, c: 1, type: 'bank', blocked: false },
+          { r: 4, c: 3, type: 'checkin', blocked: false },
+          { r: 4, c: 5, type: 'bank', blocked: false },
+          { r: 5, c: 1, type: 'infotafel', blocked: true },
+          { r: 5, c: 3, type: 'checkin', blocked: false },
+          { r: 6, c: 0, type: 'baum', blocked: true },
+          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+        ],
+        people: [
+          {
+            id: 'torben',
+            name: 'Torben',
+            color: '#eed896',
+            clue: 'Er stand <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.',
+          },
+          {
+            id: 'bo',
+            name: 'Bo',
+            color: '#a6d4b5',
+            clue: 'Er war in der <strong>S-Bahn</strong>, genau eine <strong>Zeile südlich</strong> von <strong>Torben</strong> und genau eine <strong>Spalte westlich</strong> von jemandem im <strong>MetroBus</strong>.',
+          },
+          {
+            id: 'doerte',
+            name: 'Dörte',
+            color: '#decbb3',
+            clue: 'Sie war im <strong>MetroBus</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Torben</strong>.',
+          },
+          {
+            id: 'joerdis',
+            name: 'Jördis',
+            color: '#a8cde6',
+            clue: 'Sie war zusammen mit <strong>Dörte</strong> und stand <strong>neben</strong> einer <strong>Check-in-Säule</strong>.',
+          },
+          {
+            id: 'anke',
+            name: 'Anke',
+            color: '#e6b3be',
+            clue: 'Sie war <strong>neben</strong> einer <strong>Bank</strong>, aber <strong>nicht</strong> auf dem <strong>ZOB-Vorplatz</strong>.',
+          },
+          {
+            id: 'eike',
+            name: 'Eike',
+            color: '#c0b3d9',
+            clue: 'Er war genau eine <strong>Zeile südlich</strong> von <strong>Bo</strong> und <strong>westlich</strong> von <strong>Gesa</strong>.',
+          },
+          {
+            id: 'gesa',
+            name: 'Gesa',
+            color: '#b2c2d2',
+            isVictim: true,
+            clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.',
+          },
+        ],
+        solution: {
+          torben: [0, 5],
+          bo: [1, 2],
+          doerte: [5, 6],
+          joerdis: [6, 3],
+          anke: [4, 4],
+          eike: [2, 0],
+          gesa: [3, 1],
+        },
+        murdererId: 'eike',
+      },
+
+      // ===================== 4 WEITERE LEICHTE FÄLLE =====================
+      {
+        id: 'rathausmarkt',
+        tabLabel: 'Rathausmarkt',
+        diffLabel: 'Leicht',
+        diffClass: 'diff-easy',
+        title: 'Rathausmarkt: Endstation Arkaden',
+        story: 'Am Rathausmarkt bricht HVV-Prüferin Inga während der mittäglichen Umsteigewelle zusammen — neben ihr liegt ein zerknitterter 9-Uhr-Tagesfahrschein. Kombiniere die Aussagen rund um Hochbahn-Bus, U-Bahn und Alsterfleet!',
+        solvedText: 'Claus wollte mit einer Kinder-Einzelkarte im Hochbahn-Bus durchkommen. Als Inga ihn neben dem Fahrerplatz allein zur Rede stellte, nutzte er den kurzen Halt an der Schleusenbrücke für die Tat.',
+        rooms: {
+          BU: { name: 'Hochbahn-Bus', vehicle: 'bus' },
+          TP: { name: 'Ticket-Pavillon' },
+          RP: { name: 'Rathausplatz' },
+          AR: { name: 'Arkaden' },
+          AF: { name: 'Alsterfleet' },
+          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
+        },
+        roomRows: [
+          ['BU', 'BU', 'BU', 'BU', 'TP', 'TP', 'TP'],
+          ['BU', 'BU', 'BU', 'BU', 'TP', 'TP', 'TP'],
+          ['RP', 'RP', 'RP', 'RP', 'AR', 'AR', 'AR'],
+          ['RP', 'RP', 'RP', 'RP', 'AR', 'AR', 'AR'],
+          ['RP', 'RP', 'RP', 'RP', 'AF', 'AF', 'AF'],
+          ['UB', 'UB', 'UB', 'AF', 'AF', 'AF', 'AF'],
+          ['UB', 'UB', 'UB', 'AF', 'AF', 'AF', 'AF'],
+        ],
+        objects: [
+          { r: 0, c: 3, type: 'fahrer_bus', blocked: true },
+          { r: 0, c: 5, type: 'tresen', blocked: true },
+          { r: 0, c: 6, type: 'tresen', blocked: true },
+          { r: 1, c: 4, type: 'automat', blocked: true },
+          { r: 2, c: 0, type: 'baum', blocked: true },
+          { r: 2, c: 2, type: 'baum', blocked: true },
+          { r: 2, c: 6, type: 'bank', blocked: false },
+          { r: 3, c: 1, type: 'infotafel', blocked: true },
+          { r: 4, c: 1, type: 'baum', blocked: true },
+          { r: 4, c: 5, type: 'automat', blocked: true },
+          { r: 5, c: 0, type: 'fahrer_ubahn', blocked: true },
+          { r: 5, c: 4, type: 'checkin', blocked: false },
+          { r: 6, c: 6, type: 'poller', blocked: true },
+        ],
+        people: [
+          { id: 'maren', avatar: 'freja', name: 'Maren', color: '#a6d4e6', clue: 'Sie saß auf der <strong>Bank</strong>.' },
+          { id: 'finn', avatar: 'hannes', name: 'Finn', color: '#95d89e', clue: 'Er stand an der <strong>Check-in-Säule</strong>.' },
+          { id: 'ole', avatar: 'jan', name: 'Ole', color: '#f2dc94', clue: 'Er war in den <strong>Arkaden</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Maren</strong>.' },
+          { id: 'britta', avatar: 'maike', name: 'Britta', color: '#c6b7dc', clue: 'Sie war auf dem <strong>Rathausplatz</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong>, und genau eine <strong>Zeile nördlich</strong> von <strong>Finn</strong>.' },
+          { id: 'svea', avatar: 'tabea', name: 'Svea', color: '#f1c2ab', clue: 'Sie war in der <strong>U-Bahn</strong> und <strong>nicht neben</strong> dem <strong>Führerstand</strong>.' },
+          { id: 'claus', avatar: 'kalle', name: 'Claus', color: '#d5c5b2', clue: 'Er war im <strong>Hochbahn-Bus</strong>, <strong>neben</strong> dem <strong>Fahrerplatz</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Svea</strong>.' },
+          { id: 'inga', avatar: 'gesa', name: 'Inga', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { maren: [2, 6], finn: [5, 4], ole: [3, 5], britta: [4, 3], svea: [6, 1], claus: [0, 2], inga: [1, 0] },
+        murdererId: 'claus',
+      },
+
+      {
+        id: 'hoheluftbruecke',
+        tabLabel: 'Hoheluftbrücke',
+        diffLabel: 'Leicht',
+        diffClass: 'diff-easy',
+        title: 'Hoheluftbrücke: Schwarzfahrt am Isebek',
+        story: 'Zwischen dem U3-Viadukt, dem MetroBus M5 und dem Isebek-Ufer wird Ticketprüfer Lutz tot aufgefunden — sein Prüf-Terminal blinkt auf „Keine Verbindung“. Wer war mit Lutz allein im selben Bereich?',
+        solvedText: 'Arne war ohne gültiges Ticket in den MetroBus M5 eingestiegen und blockierte den hinteren Ausstieg. Als Lutz ihn dort allein erwischte, wollte Arne das erhöhte Beförderungsentgelt um jeden Preis verhindern.',
+        rooms: {
+          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
+          TH: { name: 'Ticket-Halle' },
+          HS: { name: 'Hochbahnsteig' },
+          IU: { name: 'Isebek-Ufer' },
+          VP: { name: 'Vorplatz' },
+          MB: { name: 'MetroBus', vehicle: 'bus' },
+        },
+        roomRows: [
+          ['UB', 'UB', 'UB', 'UB', 'TH', 'TH', 'TH'],
+          ['UB', 'UB', 'UB', 'UB', 'TH', 'TH', 'TH'],
+          ['HS', 'HS', 'HS', 'HS', 'IU', 'IU', 'IU'],
+          ['HS', 'HS', 'HS', 'HS', 'IU', 'IU', 'IU'],
+          ['VP', 'VP', 'VP', 'IU', 'IU', 'IU', 'IU'],
+          ['VP', 'VP', 'VP', 'MB', 'MB', 'MB', 'MB'],
+          ['VP', 'VP', 'VP', 'MB', 'MB', 'MB', 'MB'],
+        ],
+        objects: [
+          { r: 0, c: 0, type: 'fahrer_ubahn', blocked: true },
+          { r: 1, c: 4, type: 'automat', blocked: true },
+          { r: 1, c: 6, type: 'tresen', blocked: true },
+          { r: 2, c: 0, type: 'bank', blocked: false },
+          { r: 2, c: 3, type: 'automat', blocked: true },
+          { r: 2, c: 5, type: 'baum', blocked: true },
+          { r: 3, c: 5, type: 'baum', blocked: true },
+          { r: 4, c: 1, type: 'infotafel', blocked: true },
+          { r: 4, c: 6, type: 'poller', blocked: true },
+          { r: 5, c: 2, type: 'baum', blocked: true },
+          { r: 5, c: 3, type: 'checkin', blocked: false },
+          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+        ],
+        people: [
+          { id: 'jule', avatar: 'bente', name: 'Jule', color: '#9bd9c8', clue: 'Sie saß auf der <strong>Bank</strong>.' },
+          { id: 'malte', avatar: 'marten', name: 'Malte', color: '#e9c78f', clue: 'Er war in der <strong>U-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, und genau eine <strong>Spalte östlich</strong> von jemandem auf einer <strong>Bank</strong>.' },
+          { id: 'dirk', avatar: 'oskar', name: 'Dirk', color: '#c9b8e0', clue: 'Er war zusammen mit <strong>Jule</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und genau <strong>zwei Spalten östlich</strong> von <strong>Jule</strong>.' },
+          { id: 'katja', avatar: 'nele', name: 'Katja', color: '#ecb7c5', clue: 'Sie war in der <strong>Ticket-Halle</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und <strong>nicht neben</strong> einem <strong>Tresen</strong>.' },
+          { id: 'arne', avatar: 'lasse', name: 'Arne', color: '#f0c4a0', clue: 'Er war im <strong>MetroBus</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Katja</strong>.' },
+          { id: 'sina', avatar: 'wiebke', name: 'Sina', color: '#b7dba2', clue: 'Sie war am <strong>Isebek-Ufer</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong>, <strong>nicht neben</strong> einem <strong>Poller</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Katja</strong>.' },
+          { id: 'lutz', avatar: 'soenke', name: 'Lutz', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { jule: [2, 0], malte: [1, 1], dirk: [3, 2], katja: [0, 5], arne: [5, 6], sina: [4, 4], lutz: [6, 3] },
+        murdererId: 'arne',
+      },
+
+      {
+        id: 'mundsburg',
+        tabLabel: 'Mundsburg',
+        diffLabel: 'Leicht',
+        diffClass: 'diff-easy',
+        title: 'Mundsburg: Letzte U3 Richtung Barmbek',
+        story: 'Zwischen den Mundsburg-Türmen, dem HVV-Shop und der U3 wird Fahrkartenprüfer Bernd tot aufgefunden — in seiner Hand steckt noch ein abgerissenes ProfiTicket. Rekonstruiere alle sieben Positionen!',
+        solvedText: 'Heike nutzte seit Monaten das abgelaufene Abo ihrer Nachbarin. Als Bernd sie spät abends in der fast leeren U-Bahn kontrollierte, ließ sie es nicht zur Anzeige kommen.',
+        rooms: {
+          HS: { name: 'HVV-Shop' },
+          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
+          EP: { name: 'Einkaufspassage' },
+          BS: { name: 'Bahnsteig' },
+          BU: { name: 'Hochbahn-Bus', vehicle: 'bus' },
+          VP: { name: 'Vorplatz' },
+        },
+        roomRows: [
+          ['HS', 'HS', 'HS', 'UB', 'UB', 'UB', 'UB'],
+          ['HS', 'HS', 'HS', 'UB', 'UB', 'UB', 'UB'],
+          ['EP', 'EP', 'EP', 'BS', 'BS', 'BS', 'BS'],
+          ['EP', 'EP', 'EP', 'BS', 'BS', 'BS', 'BS'],
+          ['BU', 'BU', 'BU', 'VP', 'VP', 'VP', 'VP'],
+          ['BU', 'BU', 'BU', 'VP', 'VP', 'VP', 'VP'],
+          ['VP', 'VP', 'VP', 'VP', 'VP', 'VP', 'VP'],
+        ],
+        objects: [
+          { r: 0, c: 0, type: 'tresen', blocked: true },
+          { r: 0, c: 1, type: 'tresen', blocked: true },
+          { r: 0, c: 3, type: 'fahrer_ubahn', blocked: true },
+          { r: 1, c: 2, type: 'automat', blocked: true },
+          { r: 2, c: 1, type: 'checkin', blocked: false },
+          { r: 2, c: 5, type: 'automat', blocked: true },
+          { r: 3, c: 5, type: 'automat', blocked: true },
+          { r: 4, c: 2, type: 'fahrer_bus', blocked: true },
+          { r: 5, c: 1, type: 'infotafel', blocked: true },
+          { r: 5, c: 5, type: 'bank', blocked: false },
+          { r: 6, c: 0, type: 'baum', blocked: true },
+          { r: 6, c: 4, type: 'baum', blocked: true },
+        ],
+        people: [
+          { id: 'pia', avatar: 'joerdis', name: 'Pia', color: '#a8cde6', clue: 'Sie stand an der <strong>Check-in-Säule</strong>.' },
+          { id: 'rolf', avatar: 'torben', name: 'Rolf', color: '#eed896', clue: 'Er saß auf der <strong>Bank</strong>.' },
+          { id: 'tanja', avatar: 'doerte', name: 'Tanja', color: '#decbb3', clue: 'Sie war im <strong>Hochbahn-Bus</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Pia</strong>.' },
+          { id: 'heike', avatar: 'anke', name: 'Heike', color: '#e6b3be', clue: 'Sie war in der <strong>U-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Rolf</strong>.' },
+          { id: 'jonas', avatar: 'bo', name: 'Jonas', color: '#a6d4b5', clue: 'Er war auf dem <strong>Bahnsteig</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Heike</strong>.' },
+          { id: 'lena', avatar: 'maike', name: 'Lena', color: '#c6b7dc', clue: 'Sie war auf dem <strong>Vorplatz</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong>, und genau eine <strong>Zeile südlich</strong> von <strong>Rolf</strong>.' },
+          { id: 'bernd', avatar: 'fiete', name: 'Bernd', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { pia: [2, 1], rolf: [5, 5], tanja: [4, 0], heike: [1, 4], jonas: [3, 3], lena: [6, 2], bernd: [0, 6] },
+        murdererId: 'heike',
+      },
+
+      {
+        id: 'luetjensee',
+        tabLabel: 'Lütjensee',
+        diffLabel: 'Leicht',
+        diffClass: 'diff-easy',
+        title: 'Lütjensee: Tarifring C am See-Steg',
+        story: 'Am Ausflugsort Lütjensee im HVV-Ring C wollte Kontrolleuse Birgit nach Feierabend den RegionalBus nehmen — doch sie wird leblos am See-Steg gefunden. Ihr Stempelblock fehlt. Wer war allein mit ihr?',
+        solvedText: 'Uwe hatte für seine ganze Wandergruppe nur ein AB-Ticket gelöst und am Check-in am See-Steg hastig nachbuchen wollen. Als Birgit den Trick durchschaute, schubste er sie in Panik vom Steg.',
+        rooms: {
+          RB: { name: 'RegionalBus', vehicle: 'bus' },
+          WH: { name: 'Wartehäuschen' },
+          DP: { name: 'Dorfplatz' },
+          TK: { name: 'Ticket-Kiosk' },
+          SW: { name: 'Strandwiese' },
+          SS: { name: 'See-Steg' },
+        },
+        roomRows: [
+          ['RB', 'RB', 'RB', 'RB', 'WH', 'WH', 'WH'],
+          ['RB', 'RB', 'RB', 'RB', 'WH', 'WH', 'WH'],
+          ['DP', 'DP', 'DP', 'DP', 'TK', 'TK', 'TK'],
+          ['DP', 'DP', 'DP', 'DP', 'TK', 'TK', 'TK'],
+          ['SW', 'SW', 'SW', 'SW', 'SW', 'SS', 'SS'],
+          ['SW', 'SW', 'SW', 'SS', 'SS', 'SS', 'SS'],
+          ['SW', 'SW', 'SW', 'SS', 'SS', 'SS', 'SS'],
+        ],
+        objects: [
+          { r: 0, c: 3, type: 'fahrer_bus', blocked: true },
+          { r: 0, c: 4, type: 'automat', blocked: true },
+          { r: 0, c: 6, type: 'infotafel', blocked: true },
+          { r: 2, c: 2, type: 'bank', blocked: false },
+          { r: 2, c: 4, type: 'tresen', blocked: true },
+          { r: 2, c: 5, type: 'tresen', blocked: true },
+          { r: 4, c: 2, type: 'baum', blocked: true },
+          { r: 5, c: 1, type: 'baum', blocked: true },
+          { r: 5, c: 4, type: 'checkin', blocked: false },
+          { r: 5, c: 6, type: 'poller', blocked: true },
+          { r: 6, c: 0, type: 'baum', blocked: true },
+          { r: 6, c: 5, type: 'poller', blocked: true },
+        ],
+        people: [
+          { id: 'silke', avatar: 'wiebke', name: 'Silke', color: '#b7dba2', clue: 'Sie saß auf der <strong>Bank</strong>.' },
+          { id: 'uwe', avatar: 'hannes', name: 'Uwe', color: '#95d89e', clue: 'Er stand an der <strong>Check-in-Säule</strong>.' },
+          { id: 'hauke', avatar: 'kalle', name: 'Hauke', color: '#d5c5b2', clue: 'Er war im <strong>RegionalBus</strong>, <strong>nicht neben</strong> dem <strong>Fahrerplatz</strong>, und genau eine <strong>Spalte westlich</strong> von jemandem auf einer <strong>Bank</strong>.' },
+          { id: 'fenja', avatar: 'freja', name: 'Fenja', color: '#a6d4e6', clue: 'Sie war im <strong>Wartehäuschen</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und <strong>nicht neben</strong> einer <strong>Abfahrtstafel</strong>.' },
+          { id: 'timo', avatar: 'lasse', name: 'Timo', color: '#f0c4a0', clue: 'Er war im <strong>Ticket-Kiosk</strong>, <strong>nicht neben</strong> einem <strong>Tresen</strong>, und genau eine <strong>Spalte östlich</strong> von <strong>Fenja</strong>.' },
+          { id: 'nora', avatar: 'tabea', name: 'Nora', color: '#f1c2ab', clue: 'Sie war auf der <strong>Strandwiese</strong> und <strong>nicht neben</strong> einem <strong>Baum</strong>.' },
+          { id: 'birgit', avatar: 'gesa', name: 'Birgit', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { silke: [2, 2], uwe: [5, 4], hauke: [0, 1], fenja: [1, 5], timo: [3, 6], nora: [4, 0], birgit: [6, 3] },
+        murdererId: 'uwe',
+      },
+
+      // ===================== 4 WEITERE MITTLERE FÄLLE =====================
+      {
+        id: 'wandelhalle',
+        tabLabel: 'Wandelhalle',
+        diffLabel: 'Mittel',
+        diffClass: 'diff-medium',
+        title: 'Wandelhalle: Falscher QR-Code am Nordsteg',
+        story: 'Hoch über den Gleisen in der Hamburger Wandelhalle wird Ticket-Aufseher Holger tot entdeckt. Zwischen Nordsteg, Ticket-Galerie, HVV-Beratung und S-Bahn-Abgang verstricken sich die Aussagen — wer hat gelogen?',
+        solvedText: 'Ilka verkaufte im S-Bahn-Abgang selbstgedruckte Gruppentickets an Touristen. Als Holger ihr allein an der Treppe auflauerte, schaltete sie ihn blitzschnell aus und verschwand im Berufsverkehr.',
+        rooms: {
+          NS: { name: 'Nordsteg' },
+          TG: { name: 'Ticket-Galerie' },
+          SA: { name: 'S-Bahn-Abgang' },
+          WM: { name: 'Wandelhalle-Mitte' },
+          HB: { name: 'HVV-Beratung' },
+          SU: { name: 'Südausgang' },
+        },
+        roomRows: [
+          ['NS', 'NS', 'NS', 'TG', 'TG', 'TG', 'TG'],
+          ['NS', 'NS', 'NS', 'TG', 'TG', 'TG', 'TG'],
+          ['SA', 'SA', 'WM', 'WM', 'WM', 'WM', 'WM'],
+          ['SA', 'SA', 'WM', 'WM', 'WM', 'WM', 'WM'],
+          ['SA', 'SA', 'SA', 'HB', 'HB', 'HB', 'HB'],
+          ['SA', 'SA', 'SA', 'SU', 'SU', 'SU', 'SU'],
+          ['SA', 'SA', 'SA', 'SU', 'SU', 'SU', 'SU'],
+        ],
+        objects: [
+          { r: 0, c: 0, type: 'schliessfach', blocked: true },
+          { r: 0, c: 1, type: 'schliessfach', blocked: true },
+          { r: 0, c: 4, type: 'infotafel', blocked: true },
+          { r: 1, c: 6, type: 'automat', blocked: true },
+          { r: 2, c: 4, type: 'checkin', blocked: false },
+          { r: 2, c: 6, type: 'bank', blocked: false },
+          { r: 3, c: 1, type: 'automat', blocked: true },
+          { r: 4, c: 3, type: 'tresen', blocked: true },
+          { r: 4, c: 4, type: 'tresen', blocked: true },
+          { r: 5, c: 1, type: 'checkin', blocked: false },
+          { r: 5, c: 4, type: 'bank', blocked: false },
+          { r: 6, c: 2, type: 'sperre', blocked: true },
+          { r: 6, c: 5, type: 'automat', blocked: true },
+        ],
+        people: [
+          { id: 'enno', avatar: 'bo', name: 'Enno', color: '#a6d4b5', clue: 'Er stand an einer <strong>Check-in-Säule</strong>.' },
+          { id: 'merle', avatar: 'bente', name: 'Merle', color: '#9bd9c8', clue: 'Sie war in der <strong>Ticket-Galerie</strong>, <strong>neben</strong> einem <strong>Ticketautomaten</strong> und genau eine <strong>Zeile nördlich</strong> von <strong>Enno</strong>.' },
+          { id: 'karla', avatar: 'nele', name: 'Karla', color: '#ecb7c5', clue: 'Sie war zusammen mit <strong>Enno</strong> und genau eine <strong>Spalte westlich</strong> von ihm.' },
+          { id: 'stefan', avatar: 'torben', name: 'Stefan', color: '#eed896', clue: 'Er war auf dem <strong>Nordsteg</strong> und genau eine <strong>Spalte westlich</strong> von jemandem in der <strong>Wandelhalle-Mitte</strong>.' },
+          { id: 'peer', avatar: 'eike', name: 'Peer', color: '#c0b3d9', clue: 'Er war in der <strong>HVV-Beratung</strong>, <strong>nicht neben</strong> einem <strong>Tresen</strong>, und genau eine <strong>Spalte östlich</strong> von <strong>Merle</strong>.' },
+          { id: 'ilka', avatar: 'doerte', name: 'Ilka', color: '#decbb3', clue: 'Sie war im <strong>S-Bahn-Abgang</strong>, <strong>neben</strong> einer <strong>Check-in-Säule</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und <strong>nicht neben</strong> einer <strong>Kontroll-Sperre</strong>.' },
+          { id: 'holger', avatar: 'soenke', name: 'Holger', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { enno: [2, 4], merle: [1, 5], karla: [3, 3], stefan: [0, 2], peer: [4, 6], ilka: [5, 0], holger: [6, 1] },
+        murdererId: 'ilka',
+      },
+
+      {
+        id: 'feldstrasse',
+        tabLabel: 'Feldstraße / Dom',
+        diffLabel: 'Mittel',
+        diffClass: 'diff-medium',
+        title: 'Feldstraße / Dom: Freifahrt aufs Heiligengeistfeld',
+        story: 'Zum Dom-Feuerwerk herrscht Ausnahmezustand an der Feldstraße. Zwischen U3, Dom-Buden, Ticket-Container und Hochbahn-Bus wird Prüferin Rike leblos entdeckt. Ihre letzte Meldung: „Kombiticket manipuliert!“',
+        solvedText: 'Knut hatte ein Jahrmarkt-Los als HVV-Kurzstreckenticket ausgegeben. Als Rike ihn hinten im wartenden Hochbahn-Bus allein überprüfte, nutzte er den Knall des Dom-Feuerwerks als Deckung.',
+        rooms: {
+          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
+          TC: { name: 'Ticket-Container' },
+          DE: { name: 'Dom-Eingang' },
+          HF: { name: 'Heiligengeistfeld' },
+          BV: { name: 'Bunker-Vorplatz' },
+          BU: { name: 'Hochbahn-Bus', vehicle: 'bus' },
+        },
+        roomRows: [
+          ['UB', 'UB', 'UB', 'UB', 'TC', 'TC', 'TC'],
+          ['UB', 'UB', 'UB', 'UB', 'TC', 'TC', 'TC'],
+          ['DE', 'DE', 'DE', 'DE', 'HF', 'HF', 'HF'],
+          ['DE', 'DE', 'DE', 'DE', 'HF', 'HF', 'HF'],
+          ['BV', 'BV', 'BV', 'HF', 'HF', 'HF', 'HF'],
+          ['BV', 'BV', 'BV', 'BU', 'BU', 'BU', 'BU'],
+          ['BV', 'BV', 'BV', 'BU', 'BU', 'BU', 'BU'],
+        ],
+        objects: [
+          { r: 0, c: 0, type: 'fahrer_ubahn', blocked: true },
+          { r: 1, c: 4, type: 'automat', blocked: true },
+          { r: 1, c: 6, type: 'tresen', blocked: true },
+          { r: 2, c: 0, type: 'sperre', blocked: true },
+          { r: 2, c: 2, type: 'checkin', blocked: false },
+          { r: 2, c: 5, type: 'dombude', blocked: true },
+          { r: 3, c: 1, type: 'automat', blocked: true },
+          { r: 4, c: 2, type: 'baum', blocked: true },
+          { r: 4, c: 5, type: 'dombude', blocked: true },
+          { r: 5, c: 1, type: 'baum', blocked: true },
+          { r: 5, c: 3, type: 'checkin', blocked: false },
+          { r: 6, c: 1, type: 'bank', blocked: false },
+          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+        ],
+        people: [
+          { id: 'mira', avatar: 'joerdis', name: 'Mira', color: '#a8cde6', clue: 'Sie stand an einer <strong>Check-in-Säule</strong>.' },
+          { id: 'jannis', avatar: 'lasse', name: 'Jannis', color: '#f0c4a0', clue: 'Er war zusammen mit <strong>Mira</strong> und genau eine <strong>Spalte östlich</strong> von ihr.' },
+          { id: 'benno', avatar: 'marten', name: 'Benno', color: '#e9c78f', clue: 'Er war in der <strong>U-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Mira</strong>.' },
+          { id: 'tessa', avatar: 'anke', name: 'Tessa', color: '#e6b3be', clue: 'Sie war im <strong>Ticket-Container</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und <strong>nicht neben</strong> einem <strong>Tresen</strong>.' },
+          { id: 'hanna', avatar: 'maike', name: 'Hanna', color: '#c6b7dc', clue: 'Sie war auf dem <strong>Bunker-Vorplatz</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong> und <strong>nicht</strong> auf einer <strong>Bank</strong>.' },
+          { id: 'knut', avatar: 'oskar', name: 'Knut', color: '#c9b8e0', clue: 'Er war im <strong>Hochbahn-Bus</strong>, <strong>neben</strong> dem <strong>Fahrerplatz</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Tessa</strong>.' },
+          { id: 'rike', avatar: 'gesa', name: 'Rike', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { mira: [2, 2], jannis: [3, 3], benno: [1, 1], tessa: [0, 5], hanna: [4, 0], knut: [5, 6], rike: [6, 4] },
+        murdererId: 'knut',
+      },
+
+      {
+        id: 'wandsbek_markt',
+        tabLabel: 'Wandsbek Markt',
+        diffLabel: 'Mittel',
+        diffClass: 'diff-medium',
+        title: 'Wandsbek Markt: Umstieg ohne Fahrschein',
+        story: 'An einem der geschäftigsten Busbahnhöfe Europas bricht HVV-Kontrolleur Gerd tot zusammen. Zwei Check-in-Säulen, MetroBus und die U1 — erst durch das Zusammenspiel aller Hinweise entlarvst du den Täter!',
+        solvedText: 'Lotte hatte am Check-in in der U1 schnell ein abgelaufenes Einzelticket vorgetäuscht. Als Gerd sie allein im letzten Wagen stellte, zog sie die Türnotentriegelung und entkam Richtung Wandsbeker Chaussee.',
+        rooms: {
+          MB: { name: 'MetroBus', vehicle: 'bus' },
+          HS: { name: 'HVV-Service' },
+          BI: { name: 'Busbahnhof-Insel' },
+          MP: { name: 'Marktplatz' },
+          ZE: { name: 'Zwischenebene' },
+          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
+        },
+        roomRows: [
+          ['MB', 'MB', 'MB', 'MB', 'HS', 'HS', 'HS'],
+          ['MB', 'MB', 'MB', 'MB', 'HS', 'HS', 'HS'],
+          ['BI', 'BI', 'BI', 'MP', 'MP', 'MP', 'MP'],
+          ['BI', 'BI', 'BI', 'MP', 'MP', 'MP', 'MP'],
+          ['ZE', 'ZE', 'ZE', 'MP', 'MP', 'MP', 'MP'],
+          ['ZE', 'ZE', 'ZE', 'UB', 'UB', 'UB', 'UB'],
+          ['ZE', 'ZE', 'ZE', 'UB', 'UB', 'UB', 'UB'],
+        ],
+        objects: [
+          { r: 0, c: 4, type: 'automat', blocked: true },
+          { r: 0, c: 5, type: 'tresen', blocked: true },
+          { r: 1, c: 3, type: 'fahrer_bus', blocked: true },
+          { r: 2, c: 1, type: 'checkin', blocked: false },
+          { r: 2, c: 5, type: 'infotafel', blocked: true },
+          { r: 3, c: 2, type: 'automat', blocked: true },
+          { r: 3, c: 6, type: 'bank', blocked: false },
+          { r: 4, c: 1, type: 'schliessfach', blocked: true },
+          { r: 4, c: 5, type: 'baum', blocked: true },
+          { r: 5, c: 3, type: 'fahrer_ubahn', blocked: true },
+          { r: 5, c: 6, type: 'checkin', blocked: false },
+          { r: 6, c: 0, type: 'automat', blocked: true },
+        ],
+        people: [
+          { id: 'matti', avatar: 'jan', name: 'Matti', color: '#f2dc94', clue: 'Er stand an einer <strong>Check-in-Säule</strong>.' },
+          { id: 'bodo', avatar: 'hannes', name: 'Bodo', color: '#95d89e', clue: 'Er war zusammen mit <strong>Matti</strong> und genau eine <strong>Spalte westlich</strong> von ihm.' },
+          { id: 'thilo', avatar: 'eike', name: 'Thilo', color: '#c0b3d9', clue: 'Er war im <strong>MetroBus</strong>, <strong>nicht neben</strong> dem <strong>Fahrerplatz</strong>, und genau eine <strong>Spalte östlich</strong> von <strong>Matti</strong>.' },
+          { id: 'frauke', avatar: 'freja', name: 'Frauke', color: '#a6d4e6', clue: 'Sie war im <strong>HVV-Service</strong>, <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
+          { id: 'ragna', avatar: 'tabea', name: 'Ragna', color: '#f1c2ab', clue: 'Sie war auf dem <strong>Marktplatz</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong>, und genau eine <strong>Spalte östlich</strong> von <strong>Thilo</strong>.' },
+          { id: 'lotte', avatar: 'wiebke', name: 'Lotte', color: '#b7dba2', clue: 'Sie stand an einer <strong>Check-in-Säule</strong> und war genau eine <strong>Spalte östlich</strong> von <strong>Frauke</strong>.' },
+          { id: 'gerd', avatar: 'fiete', name: 'Gerd', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { matti: [2, 1], bodo: [3, 0], thilo: [0, 2], frauke: [1, 5], ragna: [4, 3], lotte: [5, 6], gerd: [6, 4] },
+        murdererId: 'lotte',
+      },
+
+      {
+        id: 'billstedt',
+        tabLabel: 'Billstedt',
+        diffLabel: 'Mittel',
+        diffClass: 'diff-medium',
+        title: 'Billstedt: Doppel-Stempel am ZOB',
+        story: 'Zwischen U2/U4, ZOB-Steig und Billstedt-Center wird Kontrolleurin Vera kurz vor Ladenschluss ermordet aufgefunden — ein ganzer Stapel entwerteter Kurzstrecken liegt verstreut am Boden. Finde den Mörder!',
+        solvedText: 'Sören hatte sich im Billstedt-Center mit einem nachgebauten HVV-Stempel eigene Übergangskarten gebastelt. Als Vera ihn im ruhigen Seitengang allein ertappte, brachte er sie zum Schweigen.',
+        rooms: {
+          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
+          TH: { name: 'Ticket-Halle' },
+          ZS: { name: 'ZOB-Steig' },
+          BC: { name: 'Billstedt-Center' },
+          VP: { name: 'Vorplatz' },
+          BU: { name: 'Hochbahn-Bus', vehicle: 'bus' },
+        },
+        roomRows: [
+          ['UB', 'UB', 'UB', 'UB', 'TH', 'TH', 'TH'],
+          ['UB', 'UB', 'UB', 'UB', 'TH', 'TH', 'TH'],
+          ['ZS', 'ZS', 'ZS', 'BC', 'BC', 'BC', 'BC'],
+          ['ZS', 'ZS', 'ZS', 'BC', 'BC', 'BC', 'BC'],
+          ['VP', 'VP', 'VP', 'BC', 'BC', 'BC', 'BC'],
+          ['VP', 'VP', 'VP', 'BU', 'BU', 'BU', 'BU'],
+          ['VP', 'VP', 'VP', 'BU', 'BU', 'BU', 'BU'],
+        ],
+        objects: [
+          { r: 0, c: 0, type: 'fahrer_ubahn', blocked: true },
+          { r: 1, c: 4, type: 'tresen', blocked: true },
+          { r: 1, c: 6, type: 'automat', blocked: true },
+          { r: 2, c: 2, type: 'bank', blocked: false },
+          { r: 2, c: 4, type: 'checkin', blocked: false },
+          { r: 3, c: 0, type: 'infotafel', blocked: true },
+          { r: 3, c: 4, type: 'automat', blocked: true },
+          { r: 4, c: 2, type: 'baum', blocked: true },
+          { r: 4, c: 4, type: 'bank', blocked: false },
+          { r: 5, c: 1, type: 'baum', blocked: true },
+          { r: 5, c: 3, type: 'checkin', blocked: false },
+          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+        ],
+        people: [
+          { id: 'nadja', avatar: 'nele', name: 'Nadja', color: '#ecb7c5', clue: 'Sie saß auf einer <strong>Bank</strong>.' },
+          { id: 'imke', avatar: 'bente', name: 'Imke', color: '#9bd9c8', clue: 'Sie war in der <strong>U-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Nadja</strong>.' },
+          { id: 'joern', avatar: 'kalle', name: 'Jörn', color: '#d5c5b2', clue: 'Er war in der <strong>Ticket-Halle</strong>, <strong>nicht neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
+          { id: 'soeren', avatar: 'torben', name: 'Sören', color: '#eed896', clue: 'Er war im <strong>Billstedt-Center</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Jörn</strong> und eine <strong>Zeile südlich</strong> von <strong>Nadja</strong>.' },
+          { id: 'grete', avatar: 'doerte', name: 'Grete', color: '#decbb3', clue: 'Sie war auf dem <strong>Vorplatz</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong> und <strong>nicht neben</strong> einer <strong>Abfahrtstafel</strong>.' },
+          { id: 'helge', avatar: 'bo', name: 'Helge', color: '#a6d4b5', clue: 'Er war im <strong>Hochbahn-Bus</strong>, <strong>nicht neben</strong> dem <strong>Fahrerplatz</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Jörn</strong>.' },
+          { id: 'vera', avatar: 'gesa', name: 'Vera', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { nadja: [2, 2], imke: [1, 1], joern: [0, 5], soeren: [3, 6], grete: [6, 0], helge: [5, 4], vera: [4, 3] },
+        murdererId: 'soeren',
+      },
+
+      // ===================== 4 WEITERE SCHWERE FÄLLE =====================
+      {
+        id: 'dammtor',
+        tabLabel: 'Dammtor',
+        diffLabel: 'Schwer',
+        diffClass: 'diff-hard',
+        title: 'Dammtor: 1.-Klasse-Zuschlag tödlich',
+        story: 'Unter der historischen Glaskuppel von Bahnhof Dammtor wird S-Bahn-Prüfer Anton ermordet aufgefunden. Kein einziger Hinweis nennt direkt ein festes Feld — erst reine Ausschlusslogik entlarvt den Täter!',
+        solvedText: 'Gesche saß regelmäßig mit einem normalen AB-Ticket im 1.-Klasse-Abteil der S-Bahn. Als Anton sie am Dammtor allein erwischte und ihren gefälschten Zuschlag einkassierte, verlor sie die Nerven.',
+        rooms: {
+          MB: { name: 'MetroBus', vehicle: 'bus' },
+          PB: { name: 'Planten un Blomen' },
+          BH: { name: 'Bahnhofshalle' },
+          RZ: { name: 'Reisezentrum' },
+          FB: { name: 'Fernbahnsteig' },
+          SB: { name: 'S-Bahn', vehicle: 'sbahn' },
+        },
+        roomRows: [
+          ['MB', 'MB', 'MB', 'MB', 'PB', 'PB', 'PB'],
+          ['MB', 'MB', 'MB', 'MB', 'PB', 'PB', 'PB'],
+          ['BH', 'BH', 'BH', 'PB', 'PB', 'PB', 'PB'],
+          ['BH', 'BH', 'BH', 'RZ', 'RZ', 'RZ', 'RZ'],
+          ['BH', 'BH', 'BH', 'RZ', 'RZ', 'RZ', 'RZ'],
+          ['FB', 'FB', 'FB', 'SB', 'SB', 'SB', 'SB'],
+          ['FB', 'FB', 'FB', 'SB', 'SB', 'SB', 'SB'],
+        ],
+        objects: [
+          { r: 0, c: 3, type: 'fahrer_bus', blocked: true },
+          { r: 0, c: 6, type: 'baum', blocked: true },
+          { r: 1, c: 1, type: 'checkin', blocked: false },
+          { r: 1, c: 6, type: 'baum', blocked: true },
+          { r: 2, c: 0, type: 'automat', blocked: true },
+          { r: 2, c: 4, type: 'bank', blocked: false },
+          { r: 3, c: 5, type: 'automat', blocked: true },
+          { r: 4, c: 0, type: 'bank', blocked: false },
+          { r: 4, c: 3, type: 'tresen', blocked: true },
+          { r: 4, c: 5, type: 'tresen', blocked: true },
+          { r: 5, c: 1, type: 'infotafel', blocked: true },
+          { r: 5, c: 3, type: 'fahrer_sbahn', blocked: true },
+          { r: 6, c: 0, type: 'schliessfach', blocked: true },
+        ],
+        people: [
+          { id: 'ulrike', avatar: 'anke', name: 'Ulrike', color: '#e6b3be', clue: 'Sie war im <strong>Reisezentrum</strong>, <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
+          { id: 'falko', avatar: 'marten', name: 'Falko', color: '#e9c78f', clue: 'Er war in der <strong>Bahnhofshalle</strong> und genau eine <strong>Zeile nördlich</strong> von <strong>Ulrike</strong>.' },
+          { id: 'meik', avatar: 'lasse', name: 'Meik', color: '#f0c4a0', clue: 'Er war im <strong>MetroBus</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Falko</strong>.' },
+          { id: 'antje', avatar: 'joerdis', name: 'Antje', color: '#a8cde6', clue: 'Sie war zusammen mit <strong>Meik</strong>, <strong>westlich</strong> von ihm, und stand <strong>neben</strong> einer <strong>Check-in-Säule</strong>.' },
+          { id: 'corinna', avatar: 'maike', name: 'Corinna', color: '#c6b7dc', clue: 'Sie stand <strong>neben</strong> einer <strong>Bank</strong>, aber <strong>nicht</strong> in der <strong>Bahnhofshalle</strong> und <strong>nicht neben</strong> einem <strong>Baum</strong>.' },
+          { id: 'gesche', avatar: 'wiebke', name: 'Gesche', color: '#b7dba2', clue: 'Sie war <strong>nicht neben</strong> dem <strong>S-Bahn-Führerstand</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Corinna</strong> und <strong>nördlich</strong> von <strong>Anton</strong>.' },
+          { id: 'anton', avatar: 'soenke', name: 'Anton', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { ulrike: [4, 4], falko: [3, 2], meik: [0, 1], antje: [1, 0], corinna: [2, 5], gesche: [5, 6], anton: [6, 3] },
+        murdererId: 'gesche',
+      },
+
+      {
+        id: 'diebsteich',
+        tabLabel: 'Diebsteich',
+        diffLabel: 'Schwer',
+        diffClass: 'diff-hard',
+        title: 'Diebsteich: Umleitung im Schienenersatz',
+        story: 'Zwischen Großbaustelle, S3, Ersatz-Bus und provisorischer Kontrollzone wird Tarif-Prüferin Beate tot aufgefunden. Kein einziger Hinweis verrät sofort einen exakten Platz — kombiniere alle Spuren!',
+        solvedText: 'Bjarne hatte für den Schienenersatzverkehr ein manipuliertes Handyticket vorgezeigt. In der engen Kontrollzone zwischen Sperre und Baustellen-Steg war Beate allein mit ihm — sein größter Fehler.',
+        rooms: {
+          TP: { name: 'Ticket-Pavillon' },
+          SB: { name: 'S-Bahn', vehicle: 'sbahn' },
+          BS: { name: 'Baustellen-Steg' },
+          KZ: { name: 'Kontrollzone' },
+          EB: { name: 'Ersatz-Bus', vehicle: 'bus' },
+          VP: { name: 'Vorplatz' },
+        },
+        roomRows: [
+          ['TP', 'TP', 'TP', 'SB', 'SB', 'SB', 'SB'],
+          ['TP', 'TP', 'TP', 'SB', 'SB', 'SB', 'SB'],
+          ['BS', 'BS', 'BS', 'KZ', 'KZ', 'KZ', 'KZ'],
+          ['BS', 'BS', 'BS', 'KZ', 'KZ', 'KZ', 'KZ'],
+          ['BS', 'BS', 'BS', 'VP', 'VP', 'VP', 'VP'],
+          ['EB', 'EB', 'EB', 'EB', 'VP', 'VP', 'VP'],
+          ['EB', 'EB', 'EB', 'EB', 'VP', 'VP', 'VP'],
+        ],
+        objects: [
+          { r: 0, c: 1, type: 'tresen', blocked: true },
+          { r: 0, c: 2, type: 'automat', blocked: true },
+          { r: 0, c: 3, type: 'fahrer_sbahn', blocked: true },
+          { r: 2, c: 0, type: 'baustelle', blocked: true },
+          { r: 2, c: 3, type: 'sperre', blocked: true },
+          { r: 3, c: 2, type: 'bank', blocked: false },
+          { r: 3, c: 5, type: 'sperre', blocked: true },
+          { r: 4, c: 1, type: 'baustelle', blocked: true },
+          { r: 4, c: 6, type: 'automat', blocked: true },
+          { r: 5, c: 3, type: 'fahrer_bus', blocked: true },
+          { r: 5, c: 5, type: 'infotafel', blocked: true },
+          { r: 6, c: 2, type: 'checkin', blocked: false },
+          { r: 6, c: 4, type: 'baum', blocked: true },
+        ],
+        people: [
+          { id: 'mieke', avatar: 'tabea', name: 'Mieke', color: '#f1c2ab', clue: 'Sie stand <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
+          { id: 'kaja', avatar: 'nele', name: 'Kaja', color: '#ecb7c5', clue: 'Sie war im <strong>Ersatz-Bus</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Mieke</strong>.' },
+          { id: 'svantje', avatar: 'freja', name: 'Svantje', color: '#a6d4e6', clue: 'Sie war zusammen mit <strong>Kaja</strong> und stand <strong>neben</strong> einer <strong>Check-in-Säule</strong>.' },
+          { id: 'ruediger', avatar: 'oskar', name: 'Rüdiger', color: '#c9b8e0', clue: 'Er war auf dem <strong>Baustellen-Steg</strong> und stand <strong>neben</strong> einer <strong>Bank</strong>.' },
+          { id: 'tammo', avatar: 'hannes', name: 'Tammo', color: '#95d89e', clue: 'Er war in der <strong>S-Bahn</strong>, genau eine <strong>Zeile nördlich</strong> von <strong>Mieke</strong> und genau eine <strong>Spalte westlich</strong> von jemandem in der <strong>Kontrollzone</strong>.' },
+          { id: 'bjarne', avatar: 'eike', name: 'Bjarne', color: '#c0b3d9', clue: 'Er war <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und <strong>nicht neben</strong> einer <strong>Kontroll-Sperre</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Tammo</strong> und <strong>nördlich</strong> von <strong>Beate</strong>.' },
+          { id: 'beate', avatar: 'gesa', name: 'Beate', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { mieke: [1, 1], kaja: [5, 0], svantje: [6, 3], ruediger: [4, 2], tammo: [0, 5], bjarne: [2, 6], beate: [3, 4] },
+        murdererId: 'bjarne',
+      },
+
+      {
+        id: 'lueneburg',
+        tabLabel: 'Lüneburg',
+        diffLabel: 'Schwer',
+        diffClass: 'diff-hard',
+        title: 'Lüneburg: Tarifgrenze im Metronom RE3',
+        story: 'Am südlichen Rand des HVV-Netzes wartet der gelb-blaue Metronom RE3 nach Hamburg — da wird Zugbegleiter Detlef tot im Wagen gefunden! Knacke das Zusammenspiel aus Metronom, RegionalBus und Bahnhofshalle!',
+        solvedText: 'Solveig pendelte täglich aus Lüneburg, löste aber immer nur bis Harburg. Als Detlef sie kurz vor Abfahrt allein im vorderen Teil des Metronom RE3 erwischte, ließ sie den Zug ohne ihn nicht abfahren.',
+        rooms: {
+          ME: { name: 'Metronom RE3', vehicle: 'metronom' },
+          HI: { name: 'HVV-Info' },
+          ZS: { name: 'ZOB-Steig' },
+          BH: { name: 'Bahnhofshalle' },
+          SP: { name: 'Salzstadt-Platz' },
+          RB: { name: 'RegionalBus', vehicle: 'bus' },
+        },
+        roomRows: [
+          ['ME', 'ME', 'ME', 'ME', 'ME', 'HI', 'HI'],
+          ['ME', 'ME', 'ME', 'ME', 'ME', 'HI', 'HI'],
+          ['ZS', 'ZS', 'ZS', 'BH', 'BH', 'BH', 'BH'],
+          ['ZS', 'ZS', 'ZS', 'BH', 'BH', 'BH', 'BH'],
+          ['SP', 'SP', 'SP', 'BH', 'BH', 'BH', 'BH'],
+          ['SP', 'SP', 'SP', 'RB', 'RB', 'RB', 'RB'],
+          ['SP', 'SP', 'SP', 'RB', 'RB', 'RB', 'RB'],
+        ],
+        objects: [
+          { r: 0, c: 0, type: 'fahrer_metronom', blocked: true },
+          { r: 0, c: 5, type: 'tresen', blocked: true },
+          { r: 1, c: 6, type: 'infotafel', blocked: true },
+          { r: 2, c: 1, type: 'infotafel', blocked: true },
+          { r: 2, c: 3, type: 'schliessfach', blocked: true },
+          { r: 2, c: 5, type: 'tresen', blocked: true },
+          { r: 3, c: 5, type: 'automat', blocked: true },
+          { r: 4, c: 1, type: 'baum', blocked: true },
+          { r: 4, c: 5, type: 'bank', blocked: false },
+          { r: 5, c: 0, type: 'baum', blocked: true },
+          { r: 5, c: 3, type: 'checkin', blocked: false },
+          { r: 6, c: 2, type: 'bank', blocked: false },
+          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+        ],
+        people: [
+          { id: 'elmar', avatar: 'jan', name: 'Elmar', color: '#f2dc94', clue: 'Er war in der <strong>Bahnhofshalle</strong>, <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
+          { id: 'ines', avatar: 'doerte', name: 'Ines', color: '#decbb3', clue: 'Sie war im <strong>RegionalBus</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Elmar</strong>.' },
+          { id: 'heiner', avatar: 'kalle', name: 'Heiner', color: '#d5c5b2', clue: 'Er war zusammen mit <strong>Ines</strong> und stand <strong>neben</strong> einer <strong>Check-in-Säule</strong>.' },
+          { id: 'gunnar', avatar: 'torben', name: 'Gunnar', color: '#eed896', clue: 'Er stand <strong>neben</strong> einer <strong>Bank</strong>, aber <strong>nicht</strong> auf dem <strong>Salzstadt-Platz</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
+          { id: 'mareike', avatar: 'bente', name: 'Mareike', color: '#9bd9c8', clue: 'Sie war am <strong>ZOB-Steig</strong>, <strong>nicht neben</strong> einer <strong>Abfahrtstafel</strong>, und genau eine <strong>Zeile südlich</strong> von <strong>Elmar</strong>.' },
+          { id: 'solveig', avatar: 'anke', name: 'Solveig', color: '#e6b3be', clue: 'Sie war im <strong>Metronom RE3</strong>, genau eine <strong>Spalte westlich</strong> von <strong>Heiner</strong> und <strong>nördlich</strong> von <strong>Detlef</strong>.' },
+          { id: 'detlef', avatar: 'fiete', name: 'Detlef', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { elmar: [2, 6], ines: [5, 5], heiner: [6, 3], gunnar: [4, 4], mareike: [3, 0], solveig: [0, 2], detlef: [1, 1] },
+        murdererId: 'solveig',
+      },
+
+      {
+        id: 'stellingen',
+        tabLabel: 'Stellingen',
+        diffLabel: 'Schwer',
+        diffClass: 'diff-hard',
+        title: 'Stellingen: Abpfiff am Volkspark-Shuttle',
+        story: 'Nach Spielende strömen Fans von S-Bahn Stellingen zum Stadion-Shuttle — doch an der Einlass-Kontrolle wird Ticket-Prüferin Monika tot entdeckt! Ohne einen einzigen Direkt-Anker musst du den Täter per Logik überführen.',
+        solvedText: 'Thies hatte ein Stadion-Kombiticket vom Vorjahr als gültigen HVV-Fahrausweis vorgezeigt. In der abgesperrten Einlass-Kontrolle war Monika allein mit ihm, als der Schwindel aufflog.',
+        rooms: {
+          SS: { name: 'Stadion-Shuttle', vehicle: 'bus' },
+          TZ: { name: 'Ticket-Zone' },
+          BS: { name: 'Bahnsteig' },
+          EK: { name: 'Einlass-Kontrolle' },
+          VW: { name: 'Volkspark-Weg' },
+          SB: { name: 'S-Bahn', vehicle: 'sbahn' },
+        },
+        roomRows: [
+          ['SS', 'SS', 'SS', 'SS', 'TZ', 'TZ', 'TZ'],
+          ['SS', 'SS', 'SS', 'SS', 'TZ', 'TZ', 'TZ'],
+          ['BS', 'BS', 'BS', 'BS', 'EK', 'EK', 'EK'],
+          ['BS', 'BS', 'BS', 'BS', 'EK', 'EK', 'EK'],
+          ['VW', 'VW', 'VW', 'VW', 'EK', 'EK', 'EK'],
+          ['VW', 'VW', 'VW', 'SB', 'SB', 'SB', 'SB'],
+          ['VW', 'VW', 'VW', 'SB', 'SB', 'SB', 'SB'],
+        ],
+        objects: [
+          { r: 0, c: 3, type: 'fahrer_bus', blocked: true },
+          { r: 0, c: 4, type: 'automat', blocked: true },
+          { r: 0, c: 5, type: 'tresen', blocked: true },
+          { r: 2, c: 0, type: 'infotafel', blocked: true },
+          { r: 2, c: 4, type: 'sperre', blocked: true },
+          { r: 3, c: 1, type: 'automat', blocked: true },
+          { r: 4, c: 2, type: 'baum', blocked: true },
+          { r: 4, c: 5, type: 'sperre', blocked: true },
+          { r: 5, c: 1, type: 'bank', blocked: false },
+          { r: 5, c: 3, type: 'fahrer_sbahn', blocked: true },
+          { r: 6, c: 5, type: 'checkin', blocked: false },
+        ],
+        people: [
+          { id: 'katrin', avatar: 'maike', name: 'Katrin', color: '#c6b7dc', clue: 'Sie stand <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
+          { id: 'wilma', avatar: 'wiebke', name: 'Wilma', color: '#b7dba2', clue: 'Sie war auf dem <strong>Bahnsteig</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>, und genau eine <strong>Zeile südlich</strong> von <strong>Katrin</strong>.' },
+          { id: 'carsten', avatar: 'bo', name: 'Carsten', color: '#a6d4b5', clue: 'Er war im <strong>Stadion-Shuttle</strong>, <strong>nicht neben</strong> dem <strong>Fahrerplatz</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Wilma</strong>.' },
+          { id: 'birte', avatar: 'joerdis', name: 'Birte', color: '#a8cde6', clue: 'Sie war in der <strong>S-Bahn</strong>, <strong>nicht neben</strong> einer <strong>Check-in-Säule</strong>, und genau eine <strong>Spalte östlich</strong> von <strong>Wilma</strong>.' },
+          { id: 'jochen', avatar: 'marten', name: 'Jochen', color: '#e9c78f', clue: 'Er stand <strong>neben</strong> einer <strong>Bank</strong> und <strong>nicht neben</strong> einem <strong>Baum</strong>.' },
+          { id: 'thies', avatar: 'hannes', name: 'Thies', color: '#95d89e', clue: 'Er war in der <strong>Einlass-Kontrolle</strong>, <strong>nicht neben</strong> einer <strong>Kontroll-Sperre</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Katrin</strong> und <strong>nördlich</strong> von <strong>Monika</strong>.' },
+          { id: 'monika', avatar: 'gesa', name: 'Monika', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
+        ],
+        solution: { katrin: [1, 5], wilma: [2, 2], carsten: [0, 1], birte: [6, 3], jochen: [5, 0], thies: [3, 6], monika: [4, 4] },
+        murdererId: 'thies',
+      },
+    ];
+
+    // Group in clean difficulty order: 5 Leicht, 5 Mittel, 5 Schwer
+    const DIFF_ORDER = { Leicht: 0, Mittel: 1, Schwer: 2 };
+    PUZZLES.sort((a, b) => DIFF_ORDER[a.diffLabel] - DIFF_ORDER[b.diffLabel]);
+
+    // =========================================================================
+    // 4. GAME STATE, LOCALSTORAGE & RENDERING
+    // =========================================================================
+    const STORAGE_KEY = 'murdoku_hh_solved_v1';
+    function loadSolved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        return new Set();
+      }
+    }
+    function saveSolved() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(solvedIds)));
+      } catch { /* ignore private-mode quota */ }
+    }
+
+    let solvedIds = loadSolved();
+    let currentView = 'home'; // 'home' | 'puzzle'
+    let currentIdx = 0;
+    const states = PUZZLES.map(() => ({
+      placements: {}, // personId -> [r, c]
+      marks: new Set(), // "r,c"
+      history: [],
+    }));
+    let selectedPersonId = null;
+    let xMode = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function getPuzzle() { return PUZZLES[currentIdx]; }
+    function getState() { return states[currentIdx]; }
+    function avatarOf(person) { return person.avatar || person.id; }
+
+    function cellObj(puzzle, r, c) {
+      return puzzle.objects.find((o) => o.r === r && o.c === c) || null;
+    }
+
+    function roomLabelAnchor(puzzle, roomCode) {
+      // Collect all cells in this room (top-to-bottom, left-to-right)
+      const cells = [];
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          if (puzzle.roomRows[r][c] === roomCode) cells.push([r, c]);
+        }
+      }
+      // 1. Best: empty cell whose right neighbor is also empty in the same room
+      const wide = cells.find(([r, c]) =>
+        !cellObj(puzzle, r, c) &&
+        c + 1 < 7 &&
+        puzzle.roomRows[r][c + 1] === roomCode &&
+        !cellObj(puzzle, r, c + 1)
+      );
+      if (wide) return wide;
+      // 2. Fallback: topmost leftmost empty cell
+      const empty = cells.find(([r, c]) => !cellObj(puzzle, r, c));
+      return empty || cells[0] || [0, 0];
+    }
+
+    function pushHistory() {
+      const st = getState();
+      st.history.push({
+        placements: JSON.parse(JSON.stringify(st.placements)),
+        marks: Array.from(st.marks),
+      });
+      if (st.history.length > 80) st.history.shift();
+    }
+
+    function clearFeedback() {
+      const fb = $('feedbackBar');
+      fb.className = 'feedback-bar';
+      fb.textContent = '';
+    }
+
+    function showFeedback(kind, html) {
+      const fb = $('feedbackBar');
+      fb.className = `feedback-bar show ${kind}`;
+      fb.innerHTML = html;
+    }
+
+    function renderEnvelopePocketSVG() {
+      return `<svg class="envelope-pocket-svg" viewBox="0 0 240 306" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Soft drop shadow cast by the paper V-pocket onto the peeking board -->
+        <path d="M 0 3 L 120 92 L 240 3 L 240 306 L 0 306 Z" fill="rgba(45,38,24,0.13)"/>
+        <!-- Side triangular flaps (slightly shaded) -->
+        <polygon points="0,0 120,88 0,104" fill="#c9be9f"/>
+        <polygon points="240,0 120,88 240,104" fill="#c9be9f"/>
+        <!-- Main Manila Kraft front pocket -->
+        <path d="M 0 0 L 120 88 L 240 0 L 240 306 L 0 306 Z" fill="#d5cbb3"/>
+        <!-- Subtle top folded flap bevel -->
+        <polyline points="0,1 120,89 240,1" fill="none" stroke="#9d9075" stroke-width="1.8"/>
+        <polyline points="2,3 120,91 238,3" fill="none" stroke="#e6dec9" stroke-width="1.4" opacity="0.8"/>
+        <!-- Delicate diagonal paper seam lines -->
+        <line x1="0" y1="88" x2="240" y2="88" stroke="rgba(110,96,72,0.12)" stroke-width="1"/>
+      </svg>`;
+    }
+
+    function renderHome() {
+      const container = $('homeSections');
+      container.innerHTML = '';
+
+      const solvedCount = PUZZLES.filter((p) => solvedIds.has(p.id)).length;
+      $('homeProgress').textContent = `${solvedCount} / ${PUZZLES.length} gelöst`;
+      $('btnResetProgress').disabled = solvedCount === 0;
+
+      const groups = [
+        { key: 'Leicht', title: 'Leicht · Einsteiger-Fälle', dot: 'diff-easy' },
+        { key: 'Mittel', title: 'Mittel · Kombinations-Fälle', dot: 'diff-medium' },
+        { key: 'Schwer', title: 'Schwer · Profi-Fälle (ohne Direkt-Anker)', dot: 'diff-hard' },
+      ];
+
+      groups.forEach((grp) => {
+        const items = PUZZLES.map((p, idx) => ({ p, idx })).filter(({ p }) => p.diffLabel === grp.key);
+        const grpSolved = items.filter(({ p }) => solvedIds.has(p.id)).length;
+
+        const sec = document.createElement('section');
+        sec.className = 'diff-section';
+        sec.innerHTML = `
+          <div class="diff-section-head">
+            <span class="diff-dot ${grp.dot}" style="width:12px;height:12px;"></span>
+            <h3>${grp.title}</h3>
+            <span class="diff-section-count">(${grpSolved} / ${items.length} gelöst)</span>
+          </div>
+          <div class="envelopes-grid"></div>
+        `;
+        const grid = sec.querySelector('.envelopes-grid');
+
+        items.forEach(({ p, idx }) => {
+          const isSolved = solvedIds.has(p.id);
+          const murderer = p.people.find((x) => x.id === p.murdererId);
+          const caseNo = String(idx + 1).padStart(2, '0');
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `case-envelope${isSolved ? ' is-solved' : ''}`;
+          btn.setAttribute('aria-label', `Fall ${caseNo}: ${p.tabLabel} (${p.diffLabel})${isSolved ? ' – gelöst' : ''}`);
+          btn.innerHTML = `
+            <div class="envelope-shell">
+              <div class="envelope-peek"><div class="grid-7x7"></div></div>
+              ${renderEnvelopePocketSVG()}
+              <div class="envelope-front-content">
+                <div class="envelope-stamp">
+                  ${isSolved
+                    ? `<div class="stamp-solved">✓ Gelöst</div><div class="stamp-murderer">Täter: ${murderer.name}</div>`
+                    : `<div class="stamp-main">Fall<br/>verfügbar!</div><div class="stamp-sub">Zum Aufdecken<br/>klicken</div>`
+                  }
+                </div>
+                <div class="envelope-label">
+                  <span class="envelope-label-title">${p.tabLabel}</span>
+                  <span class="envelope-label-num">#${caseNo}</span>
+                </div>
+              </div>
+            </div>
+          `;
+
+          // Render genuine mini 7x7 board inside the peeking paper!
+          buildBoardDOM(btn.querySelector('.grid-7x7'), p, {}, new Set(), false);
+
+          btn.addEventListener('click', () => openPuzzle(idx));
+          grid.appendChild(btn);
+        });
+
+        container.appendChild(sec);
+      });
+    }
+
+    function openHome() {
+      currentView = 'home';
+      selectedPersonId = null;
+      xMode = false;
+      clearFeedback();
+      $('homeView').classList.remove('hidden');
+      $('puzzleView').classList.add('hidden');
+      $('btnBackHome').classList.add('hidden');
+      $('activeCasePill').classList.add('hidden');
+      document.querySelectorAll('.puzzle-only').forEach((el) => el.classList.add('hidden'));
+      renderHome();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openPuzzle(idx) {
+      currentIdx = idx;
+      currentView = 'puzzle';
+      selectedPersonId = null;
+      xMode = false;
+      clearFeedback();
+      $('homeView').classList.add('hidden');
+      $('puzzleView').classList.remove('hidden');
+      $('btnBackHome').classList.remove('hidden');
+      $('activeCasePill').classList.remove('hidden');
+      document.querySelectorAll('.puzzle-only').forEach((el) => el.classList.remove('hidden'));
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function buildBoardDOM(container, puzzle, placements, marks, interactive) {
+      container.innerHTML = '';
+
+      // Render unified full-room vehicle SVGs behind the cells of each vehicle room
+      Object.entries(puzzle.rooms).forEach(([code, roomDef]) => {
+        if (!roomDef.vehicle) return;
+        let minR = 7, maxR = -1, minC = 7, maxC = -1;
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            if (puzzle.roomRows[r][c] === code) {
+              if (r < minR) minR = r;
+              if (r > maxR) maxR = r;
+              if (c < minC) minC = c;
+              if (c > maxC) maxC = c;
+            }
+          }
+        }
+        const cols = maxC - minC + 1;
+        const rows = maxR - minR + 1;
+        const bg = document.createElement('div');
+        bg.className = 'vehicle-backdrop';
+        bg.style.top = `${(minR / 7) * 100}%`;
+        bg.style.left = `${(minC / 7) * 100}%`;
+        bg.style.width = `${(cols / 7) * 100}%`;
+        bg.style.height = `${(rows / 7) * 100}%`;
+        bg.innerHTML = renderVehicleBackdropSVG(roomDef.vehicle, cols, rows);
+        container.appendChild(bg);
+      });
+
+      // Map "r,c" -> person
+      const occupantAt = {};
+      const rowCounts = Array(7).fill(0);
+      const colCounts = Array(7).fill(0);
+      Object.entries(placements).forEach(([pid, [r, c]]) => {
+        occupantAt[`${r},${c}`] = puzzle.people.find((p) => p.id === pid);
+        rowCounts[r]++;
+        colCounts[c]++;
+      });
+
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          const roomCode = puzzle.roomRows[r][c];
+          const roomDef = puzzle.rooms[roomCode];
+          const obj = cellObj(puzzle, r, c);
+          const key = `${r},${c}`;
+          const person = occupantAt[key] || null;
+
+          const cell = document.createElement('div');
+          const classes = ['cell', `room-${roomCode}`];
+          if (roomDef.vehicle) classes.push('is-vehicle');
+          if (obj && obj.blocked) classes.push('blocked');
+          if (person) classes.push('has-token');
+
+          // Room walls
+          if (r > 0 && puzzle.roomRows[r - 1][c] !== roomCode) classes.push('wall-t');
+          if (r < 6 && puzzle.roomRows[r + 1][c] !== roomCode) classes.push('wall-b');
+          if (c > 0 && puzzle.roomRows[r][c - 1] !== roomCode) classes.push('wall-l');
+          if (c < 6 && puzzle.roomRows[r][c + 1] !== roomCode) classes.push('wall-r');
+
+          if (interactive && selectedPersonId && !xMode && !(obj && obj.blocked) && !person) {
+            classes.push('highlight-drop');
+          }
+          if (interactive && person && (rowCounts[r] > 1 || colCounts[c] > 1)) {
+            classes.push('conflict');
+          }
+
+          cell.className = classes.join(' ');
+          cell.setAttribute('role', 'gridcell');
+          cell.title = obj
+            ? `${roomDef.name} · ${OBJECT_INFO[obj.type].label}`
+            : roomDef.name;
+
+          if (obj) {
+            const art = document.createElement('div');
+            art.className = 'cell-svg-wrap';
+            art.innerHTML = renderObjectSVG(obj.type);
+            cell.appendChild(art);
+
+            if (obj.blocked) {
+              const dot = document.createElement('span');
+              dot.className = 'blocked-dot';
+              dot.textContent = '✕';
+              cell.appendChild(dot);
+            }
+          }
+
+          if (person) {
+            const tok = document.createElement('div');
+            tok.className = 'placed-token';
+            tok.innerHTML = `
+              <div class="token-art">${renderPortraitSVG(avatarOf(person), person.color)}</div>
+              <div class="token-name">${person.name}</div>
+            `;
+            cell.appendChild(tok);
+          } else if (marks && marks.has(key)) {
+            const xm = document.createElement('div');
+            xm.className = 'cell-x';
+            xm.textContent = '✕';
+            cell.appendChild(xm);
+          }
+
+          if (interactive) {
+            cell.addEventListener('click', () => handleCellClick(r, c));
+            cell.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              handleRightClick(r, c);
+            });
+          }
+
+          container.appendChild(cell);
+        }
+      }
+
+      // Render crisp, untruncated room labels positioned over the grid
+      Object.entries(puzzle.rooms).forEach(([code, roomDef]) => {
+        const [lr, lc] = roomLabelAnchor(puzzle, code);
+        const lbl = document.createElement('span');
+        lbl.className = 'room-label';
+        lbl.textContent = roomDef.name;
+        lbl.style.top = `calc(${(lr / 7) * 100}% + 4px)`;
+        if (lc === 6) lbl.style.right = '5px';
+        else lbl.style.left = `calc(${(lc / 7) * 100}% + 5px)`;
+        container.appendChild(lbl);
+      });
+    }
+
+    function renderSuspects(container, puzzle, placements, interactive) {
+      container.innerHTML = '';
+      puzzle.people.forEach((p) => {
+        const isPlaced = Boolean(placements && placements[p.id]);
+        const isSel = interactive && selectedPersonId === p.id;
+        const card = document.createElement('div');
+        card.className = `suspect-card${isSel ? ' selected' : ''}${isPlaced ? ' placed' : ''}`;
+        card.innerHTML = `
+          <div class="portrait-frame">
+            ${p.isVictim ? '<span class="victim-tag">Opfer</span>' : ''}
+            <span class="placed-badge">✓ Platziert</span>
+            <div class="portrait-art">${renderPortraitSVG(avatarOf(p), p.color)}</div>
+            <div class="portrait-name">${p.name}</div>
+          </div>
+          <div class="clue-box" style="background:${p.color};">
+            <div>${p.clue}</div>
+          </div>
+        `;
+        if (interactive) {
+          card.addEventListener('click', () => {
+            xMode = false;
+            selectedPersonId = selectedPersonId === p.id ? null : p.id;
+            renderAll();
+          });
+        }
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      if (currentView === 'home') {
+        renderHome();
+        return;
+      }
+      const puzzle = getPuzzle();
+      const st = getState();
+      const caseNo = String(currentIdx + 1).padStart(2, '0');
+
+      $('activeCasePill').innerHTML = `<span class="diff-dot ${puzzle.diffClass}"></span>Fall #${caseNo} · ${puzzle.tabLabel} (${puzzle.diffLabel})`;
+      $('storyTitle').textContent = `Fall #${caseNo} · ${puzzle.title.replace(/^Fall \d+:\s*/, '')}`;
+      $('storyMeta').textContent = `${puzzle.diffLabel} · 7×7 · 1 eindeutige Lösung`;
+      $('storyText').textContent = puzzle.story;
+
+      buildBoardDOM($('boardGrid'), puzzle, st.placements, st.marks, true);
+      renderSuspects($('suspectsGrid'), puzzle, st.placements, true);
+
+      const placedCount = Object.keys(st.placements).length;
+      $('statusCounter').textContent = `${placedCount} / 7 platziert`;
+      $('btnUndo').disabled = st.history.length === 0;
+      $('btnXMode').classList.toggle('btn-active-mode', xMode);
+    }
+
+    // =========================================================================
+    // 5. INTERACTIONS
+    // =========================================================================
+    function handleCellClick(r, c) {
+      const puzzle = getPuzzle();
+      const st = getState();
+      const obj = cellObj(puzzle, r, c);
+      if (obj && obj.blocked) return;
+
+      clearFeedback();
+      const key = `${r},${c}`;
+      const existingPid = Object.keys(st.placements).find(
+        (pid) => st.placements[pid][0] === r && st.placements[pid][1] === c
+      );
+
+      // X-mode or no person selected
+      if (xMode || !selectedPersonId) {
+        if (existingPid && !xMode) {
+          // Pick up placed person back into hand
+          pushHistory();
+          delete st.placements[existingPid];
+          selectedPersonId = existingPid;
+          renderAll();
+          return;
+        }
+        if (existingPid && xMode) return;
+        pushHistory();
+        if (st.marks.has(key)) st.marks.delete(key);
+        else st.marks.add(key);
+        renderAll();
+        return;
+      }
+
+      // Place selected person on (r, c)
+      pushHistory();
+      if (existingPid && existingPid !== selectedPersonId) {
+        delete st.placements[existingPid];
+      }
+      st.placements[selectedPersonId] = [r, c];
+      st.marks.delete(key);
+      selectedPersonId = null;
+      renderAll();
+    }
+
+    function handleRightClick(r, c) {
+      const puzzle = getPuzzle();
+      const st = getState();
+      const obj = cellObj(puzzle, r, c);
+      if (obj && obj.blocked) return;
+      clearFeedback();
+      const key = `${r},${c}`;
+      const existingPid = Object.keys(st.placements).find(
+        (pid) => st.placements[pid][0] === r && st.placements[pid][1] === c
+      );
+      pushHistory();
+      if (existingPid) {
+        delete st.placements[existingPid];
+      } else if (st.marks.has(key)) {
+        st.marks.delete(key);
+      } else {
+        st.marks.add(key);
+      }
+      renderAll();
+    }
+
+    function undo() {
+      const st = getState();
+      if (!st.history.length) return;
+      const prev = st.history.pop();
+      st.placements = prev.placements;
+      st.marks = new Set(prev.marks);
+      clearFeedback();
+      renderAll();
+    }
+
+    function resetBoard() {
+      const st = getState();
+      if (Object.keys(st.placements).length === 0 && st.marks.size === 0) return;
+      pushHistory();
+      st.placements = {};
+      st.marks = new Set();
+      selectedPersonId = null;
+      clearFeedback();
+      renderAll();
+    }
+
+    function checkSolution() {
+      const puzzle = getPuzzle();
+      const st = getState();
+      const placedIds = Object.keys(st.placements);
+
+      if (placedIds.length < 7) {
+        const missing = 7 - placedIds.length;
+        showFeedback('warn', `Es fehlen noch <strong>${missing} ${missing === 1 ? 'Person' : 'Personen'}</strong> auf dem Spielfeld. Platziere zuerst alle 7 Figuren!`);
+        return;
+      }
+
+      // Check basic 1-per-row / 1-per-col rule
+      const rows = new Set(placedIds.map((id) => st.placements[id][0]));
+      const cols = new Set(placedIds.map((id) => st.placements[id][1]));
+      if (rows.size < 7 || cols.size < 7) {
+        showFeedback('err', 'Achtung: In jeder <strong>Zeile</strong> und jeder <strong>Spalte</strong> darf genau <strong>eine</strong> Person stehen (Konflikte sind rot markiert).');
+        return;
+      }
+
+      // Compare against unique verified solution
+      let correctCount = 0;
+      for (const p of puzzle.people) {
+        const [r, c] = st.placements[p.id];
+        const [sr, sc] = puzzle.solution[p.id];
+        if (r === sr && c === sc) correctCount++;
+      }
+
+      if (correctCount === 7) {
+        const murderer = puzzle.people.find((p) => p.id === puzzle.murdererId);
+        const [mr, mc] = puzzle.solution[murderer.id];
+        const roomName = puzzle.rooms[puzzle.roomRows[mr][mc]].name;
+        solvedIds.add(puzzle.id);
+        saveSolved();
+        showFeedback('ok', `<strong>Perfekt!</strong> Alle 7 Positionen stimmen — <strong>${murderer.name}</strong> war allein mit dem Opfer im Bereich <strong>${roomName}</strong>!`);
+
+        $('solvedPortrait').innerHTML = renderPortraitSVG(avatarOf(murderer), murderer.color);
+        $('solvedMurdererName').textContent = murderer.name;
+        $('solvedLocation').textContent = `Tatort: ${roomName}`;
+        $('solvedStory').textContent = puzzle.solvedText;
+        $('btnNextPuzzle').style.display = currentIdx < PUZZLES.length - 1 ? 'inline-block' : 'none';
+        openModal('solvedModal');
+        return;
+      }
+
+      // Check victim rule for extra non-spoiler hint
+      const victim = puzzle.people.find((p) => p.isVictim);
+      const [vr, vc] = st.placements[victim.id];
+      const vRoom = puzzle.roomRows[vr][vc];
+      const inVRoom = placedIds.filter((id) => {
+        const [r, c] = st.placements[id];
+        return puzzle.roomRows[r][c] === vRoom;
+      });
+      const victimNote = inVRoom.length !== 2
+        ? ' Prüfe außerdem: Das Opfer muss <strong>allein mit genau einem Verdächtigen</strong> im selben Bereich sein!'
+        : '';
+
+      showFeedback('err', `Noch nicht ganz: <strong>${correctCount} von 7</strong> Personen stehen bereits auf dem exakten Feld.${victimNote}`);
+    }
+
+    // =========================================================================
+    // 6. A4 PRINT SHEET BUILDER (EMPTY BOARD + OPTIONAL SOLUTION PAGE 2)
+    // =========================================================================
+    function buildPrintView() {
+      const puzzle = getPuzzle();
+      const root = $('printRoot');
+      const murderer = puzzle.people.find((p) => p.id === puzzle.murdererId);
+      const [mr, mc] = puzzle.solution[murderer.id];
+      const roomName = puzzle.rooms[puzzle.roomRows[mr][mc]].name;
+
+      root.innerHTML = `
+        <div class="print-page">
+          <div class="print-header">
+            <h1>${puzzle.title}</h1>
+            <span class="print-diff">HVV Murdoku · ${puzzle.diffLabel} · 7×7</span>
+          </div>
+          <p class="print-story">${puzzle.story}</p>
+          <div class="print-rules">
+            <strong>Regeln:</strong> Platziere alle 7 Personen (genau 1 pro Zeile &amp; 1 pro Spalte). Das Opfer war <strong>allein mit dem Mörder</strong> (genau 2 Personen im selben Bereich). „neben“ = N/S/O/W (nicht diagonal). Auf <strong>Bank</strong> &amp; <strong>Check-in-Säule</strong> kann jemand stehen; Felder mit <strong>✕</strong>-Punkt (Automat, Tresen, Baum, Fahrerplatz, Poller, Sperre, Schließfach, Infotafel, Dom-Bude, Baustelle) sind blockiert.
+          </div>
+          <div class="print-board-wrap">
+            <div class="compass-grid">
+              <span class="compass-dir compass-n">N</span>
+              <span class="compass-dir compass-w">W</span>
+              <div class="grid-7x7" id="printEmptyGrid"></div>
+              <span class="compass-dir compass-e">O</span>
+              <span class="compass-dir compass-s">S</span>
+            </div>
+          </div>
+          <div class="print-suspects-grid" id="printSuspectsGrid"></div>
+        </div>
+
+        <div class="print-page print-solution-page">
+          <div class="print-header">
+            <h1>Lösung: ${puzzle.title}</h1>
+            <span class="print-diff">${puzzle.diffLabel} · Lösungsblatt</span>
+          </div>
+          <div class="print-board-wrap">
+            <div class="compass-grid">
+              <span class="compass-dir compass-n">N</span>
+              <span class="compass-dir compass-w">W</span>
+              <div class="grid-7x7" id="printSolutionGrid"></div>
+              <span class="compass-dir compass-e">O</span>
+              <span class="compass-dir compass-s">S</span>
+            </div>
+          </div>
+          <div class="print-sol-box">
+            <strong>Täter:</strong> ${murderer.name} (allein mit dem Opfer im Bereich <strong>${roomName}</strong>)<br/>
+            ${puzzle.solvedText}
+          </div>
+        </div>
+      `;
+
+      buildBoardDOM($('printEmptyGrid'), puzzle, {}, new Set(), false);
+      renderSuspects($('printSuspectsGrid'), puzzle, {}, false);
+      buildBoardDOM($('printSolutionGrid'), puzzle, puzzle.solution, new Set(), false);
+    }
+
+    // =========================================================================
+    // 7. MODALS & EVENTS
+    // =========================================================================
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) bg.classList.remove('open');
+      });
+    });
+
+    $('btnBackHome').addEventListener('click', openHome);
+    $('btnBrandHome').addEventListener('click', openHome);
+    $('btnSolvedHome').addEventListener('click', () => {
+      closeModal('solvedModal');
+      openHome();
+    });
+    $('btnResetProgress').addEventListener('click', () => {
+      if (solvedIds.size === 0) return;
+      solvedIds.clear();
+      saveSolved();
+      renderHome();
+    });
+    $('btnUndo').addEventListener('click', undo);
+    $('btnReset').addEventListener('click', resetBoard);
+    $('btnRules').addEventListener('click', () => openModal('rulesModal'));
+    $('btnXMode').addEventListener('click', () => {
+      xMode = !xMode;
+      if (xMode) selectedPersonId = null;
+      renderAll();
+    });
+    $('btnCheck').addEventListener('click', checkSolution);
+
+    $('btnPrint').addEventListener('click', () => {
+      $('printSceneName').textContent = `${getPuzzle().diffLabel}: ${getPuzzle().tabLabel}`;
+      openModal('printModal');
+    });
+
+    $('btnConfirmPrint').addEventListener('click', () => {
+      const includeSol = $('chkPrintSolution').checked;
+      document.body.classList.toggle('print-with-solution', includeSol);
+      buildPrintView();
+      closeModal('printModal');
+      setTimeout(() => window.print(), 60);
+    });
+
+    $('btnNextPuzzle').addEventListener('click', () => {
+      closeModal('solvedModal');
+      if (currentIdx < PUZZLES.length - 1) {
+        openPuzzle(currentIdx + 1);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        selectedPersonId = null;
+        xMode = false;
+        document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+        renderAll();
+      } else if (currentView === 'puzzle' && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+      }
+    });
+
+    // Initial view: Start Screen with all 15 Manila Envelopes
+    window.addEventListener('beforeprint', buildPrintView);
+    openHome();
+  </script>
+</body>
+</html>
