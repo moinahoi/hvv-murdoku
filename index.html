@@ -346,7 +346,12 @@
     .room-NS, .room-SA, .room-ZE, .room-FB { background: #ecece6; }
     .room-TG, .room-DE, .room-EK { background: #fff4df; }
     .room-HF, .room-BI, .room-ZS, .room-SU { background: #f5efe3; }
-    .room-RB, .room-EB, .room-ME { background: #e8eef5; }
+    .room-RB, .room-EB, .room-ME, .room-UA { background: #e8eef5; }
+    .room-AU { background: #fdecd8; }
+    .room-VE { background: #e6f0ee; }
+    .room-WA { background: #ece7f7; }
+    .room-TR { background: #f2dfc0; }
+    .room-U3 { background: #172130; }
 
     /* ================= HOME / ENVELOPE START SCREEN ================= */
     .hidden { display: none !important; }
@@ -1291,11 +1296,11 @@
         <div class="legend-bar">
           <span class="legend-item">
             <span class="legend-swatch" style="background:#efe8dc;">✓</span>
-            Begehbar: freie Felder, <strong>Bank</strong>, <strong>Check-in-Säule</strong>
+            <span>Begehbar: freie Felder, <strong>Bank</strong>, <strong>Stuhl</strong>, <strong>Check-in-Säule</strong></span>
           </span>
           <span class="legend-item">
             <span class="legend-swatch" style="background:#e2e2e2;">✕</span>
-            Blockiert (nur daneben stehen): <strong>Automat, Tresen, Baum, Fahrerplatz, Poller, Sperre, Schließfach, Infotafel, Dom-Bude, Baustelle</strong>
+            <span>Blockiert (nur daneben stehen): <strong>alle Felder mit ✕-Punkt</strong> (z.&nbsp;B. Automat, Tresen, Kiosk, Dienstpult, Fahrerplatz, Tunnel)</span>
           </span>
         </div>
       </div>
@@ -1320,7 +1325,7 @@
         <li><strong>Das Opfer war allein mit dem Mörder:</strong> Im Bereich (Raum/Fahrzeug) des Opfers befinden sich genau <strong>2 Personen</strong> — das Opfer und der Täter.</li>
         <li><strong>„neben“</strong> bedeutet immer direkt angrenzend in <strong>Nord, Süd, Ost oder West</strong> (nicht diagonal!).</li>
         <li><strong>„zusammen mit“</strong> bedeutet im selben benannten Bereich (Raum oder Fahrzeug).</li>
-        <li><strong>Begehbar vs. blockiert:</strong> Auf einer <strong>Bank</strong> oder an einer <strong>Check-in-Säule</strong> kann jemand sitzen/stehen. <strong>Ticketautomaten, Tresen, Bäume, Fahrerplätze, Steuerstände, Poller, Sperren, Schließfächer &amp; Infotafeln</strong> (mit kleinem ✕-Punkt) sind blockiert — dort steht niemand drauf, sondern nur daneben.</li>
+        <li><strong>Begehbar vs. blockiert:</strong> Auf einer <strong>Bank</strong>, einem <strong>Stuhl</strong> oder an einer <strong>Check-in-Säule</strong> kann jemand sitzen/stehen. Felder mit kleinem <strong>✕-Punkt</strong> (z.&nbsp;B. Ticketautomat, Tresen, Kiosk, Dienstpult, Baum, Fahrerplatz, Sperre, Schließfach, Infotafel, Tunnel) sind blockiert — dort steht niemand drauf, sondern nur daneben.</li>
         <li>Jedes Rätsel hat <strong>genau eine eindeutige Lösung</strong>, die komplett ohne Raten herleitbar ist.</li>
       </ul>
       <div class="modal-actions">
@@ -1719,6 +1724,14 @@
       fahrer_metronom: { label: 'Metronom-Führerstand (blockiert)', blocked: true },
       dombude: { label: 'Dom-Bude (blockiert)', blocked: true },
       baustelle: { label: 'Baustellen-Bake (blockiert)', blocked: true },
+      stuhl: { label: 'Stuhl (Sitzplatz — begehbar)', blocked: false },
+      kaffeetisch: { label: 'Kaffeetisch (blockiert)', blocked: true },
+      dienstpult: { label: 'Dienstpult (blockiert)', blocked: true },
+      kiosk_theke: { label: 'Kiosk-Theke (blockiert)', blocked: true },
+      kiosk_regal: { label: 'Kiosk-Regal (blockiert)', blocked: true },
+      u3_saeule: { label: 'U3-Säule (blockiert)', blocked: true },
+      tunnel: { label: 'Tunnelportal (blockiert)', blocked: true },
+      gleissignal: { label: 'Gleissignal (blockiert)', blocked: true },
     };
 
     function renderObjectSVG(type) {
@@ -1924,17 +1937,248 @@
           <!-- Warning Beacon -->
           <circle cx="50" cy="18" r="8" fill="#ffd43b" stroke="${S}" stroke-width="2.8"/>
         `,
+        // Cute padded Murdoku Chair / Stool (standable!)
+        stuhl: `
+          <rect x="22" y="16" width="56" height="17" rx="8" fill="#e59a4c" stroke="${S}" stroke-width="3.6"/>
+          <rect x="20" y="29" width="60" height="54" rx="14" fill="#f7c888" stroke="${S}" stroke-width="3.6"/>
+          <rect x="28" y="38" width="44" height="36" rx="9" fill="#fde2b8"/>
+        `,
+        // Cute Wache Coffee Table with Mug & Franzbrötchen (Aufenthaltsraum!)
+        kaffeetisch: `
+          <rect x="10" y="12" width="80" height="76" rx="16" fill="#e59417" stroke="${S}" stroke-width="3.8"/>
+          <rect x="17" y="19" width="66" height="62" rx="11" fill="#f0a829"/>
+          <!-- Coffee Mug -->
+          <circle cx="34" cy="36" r="12" fill="#ffffff" stroke="${S}" stroke-width="3"/>
+          <circle cx="34" cy="36" r="7.5" fill="#5c3a21"/>
+          <path d="M46 33 Q52 36 46 39" fill="none" stroke="${S}" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Hamburg Franzbrötchen -->
+          <ellipse cx="64" cy="58" rx="16" ry="11" fill="#a85a1c" stroke="${S}" stroke-width="3"/>
+          <path d="M55 58 Q64 53 73 58" fill="none" stroke="#f5cfa0" stroke-width="2.6" stroke-linecap="round"/>
+        `,
+        // Cute Security / Radio Workstation Desk (Dienstpult!)
+        dienstpult: `
+          <rect x="10" y="14" width="80" height="72" rx="13" fill="#90a0b0" stroke="${S}" stroke-width="3.8"/>
+          <rect x="19" y="23" width="38" height="27" rx="5" fill="#74c0fc" stroke="${S}" stroke-width="3"/>
+          <line x1="25" y1="32" x2="48" y2="32" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="25" y1="40" x2="41" y2="40" stroke="#e2f2ff" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="64" y="23" width="18" height="27" rx="4" fill="#e9ecef" stroke="${S}" stroke-width="2.8"/>
+          <circle cx="73" cy="66" r="8" fill="#ffd43b" stroke="${S}" stroke-width="2.8"/>
+          <rect x="20" y="59" width="36" height="14" rx="4" fill="#495057" stroke="${S}" stroke-width="2.6"/>
+        `,
+        // Cute Kiosk Snack & Coffee Counter (Kiosk-Theke!)
+        kiosk_theke: `
+          <rect x="10" y="16" width="80" height="68" rx="12" fill="#c77a2c" stroke="${S}" stroke-width="3.8"/>
+          <rect x="18" y="24" width="64" height="52" rx="8" fill="#fff5dd" stroke="${S}" stroke-width="2.8"/>
+          <!-- Rolls / Pastries -->
+          <ellipse cx="36" cy="40" rx="11" ry="8" fill="#a65a2a" stroke="${S}" stroke-width="2.6"/>
+          <ellipse cx="64" cy="40" rx="11" ry="8" fill="#b86b35" stroke="${S}" stroke-width="2.6"/>
+          <!-- Cup / Donut -->
+          <circle cx="50" cy="60" r="9.5" fill="#f06575" stroke="${S}" stroke-width="2.8"/>
+          <circle cx="50" cy="60" r="3.5" fill="#fff5dd"/>
+        `,
+        // Cute Colorful Kiosk Magazine & Candy Rack (Kiosk-Regal!)
+        kiosk_regal: `
+          <rect x="10" y="12" width="80" height="76" rx="12" fill="#6b4423" stroke="${S}" stroke-width="3.8"/>
+          <rect x="18" y="20" width="28" height="26" rx="5" fill="#4dabf7" stroke="${S}" stroke-width="2.8"/>
+          <rect x="54" y="20" width="28" height="26" rx="5" fill="#f06575" stroke="${S}" stroke-width="2.8"/>
+          <rect x="18" y="54" width="28" height="26" rx="5" fill="#51cf66" stroke="${S}" stroke-width="2.8"/>
+          <rect x="54" y="54" width="28" height="26" rx="5" fill="#fcc419" stroke="${S}" stroke-width="2.8"/>
+        `,
+        // Cute Hamburg Underground U3 Line Pillar (U3-Säule!)
+        u3_saeule: `
+          <rect x="18" y="10" width="64" height="80" rx="18" fill="#cfd8e3" stroke="${S}" stroke-width="3.8"/>
+          <rect x="26" y="18" width="48" height="64" rx="12" fill="#e2e8f0"/>
+          <rect x="24" y="34" width="52" height="32" rx="7" fill="#f5c518" stroke="${S}" stroke-width="3.2"/>
+          <text x="50" y="57" text-anchor="middle" font-size="21" font-weight="900" fill="#1e1e1e" font-family="system-ui, sans-serif">U3</text>
+        `,
+        // Cute Underground Subway Tunnel Portal (Tunnelportal!)
+        tunnel: `
+          <path d="M10 92 L10 38 Q10 10 50 10 Q90 10 90 38 L90 92 Z" fill="#0d1522" stroke="#36465c" stroke-width="3.4"/>
+          <rect x="64" y="20" width="14" height="28" rx="5" fill="#232c3b" stroke="#5b6d85" stroke-width="2"/>
+          <circle cx="71" cy="28" r="4" fill="#ff4d4f"/>
+          <circle cx="71" cy="40" r="4" fill="#40c057"/>
+          <text x="45" y="69" text-anchor="middle" font-size="12.5" font-weight="800" fill="#7c8da6" letter-spacing="0.8" font-family="system-ui, sans-serif">TUNNEL</text>
+        `,
+        // Cute Outdoor S-Bahn Railway Signal (Gleissignal!)
+        gleissignal: `
+          <rect x="44" y="50" width="12" height="40" rx="3" fill="#495057" stroke="${S}" stroke-width="3"/>
+          <rect x="28" y="84" width="44" height="8" rx="3" fill="#2b3036" stroke="${S}" stroke-width="2.5"/>
+          <rect x="26" y="10" width="48" height="44" rx="9" fill="#212529" stroke="${S}" stroke-width="3.6"/>
+          <circle cx="50" cy="24" r="7.5" fill="#ff4d4f" stroke="#fff" stroke-width="1.6"/>
+          <circle cx="50" cy="41" r="7.5" fill="#40c057" stroke="#fff" stroke-width="1.6"/>
+          <rect x="44" y="58" width="12" height="14" fill="#ffffff" stroke="${S}" stroke-width="2"/>
+          <line x1="44" y1="65" x2="56" y2="65" stroke="#e10019" stroke-width="4"/>
+        `,
       };
       return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${svgs[type] || ''}</svg>`;
     }
 
     // =========================================================================
-    // 2B. FULL-ROOM UNIFIED VEHICLE SVGS (SPANS THE ENTIRE VEHICLE ROOM!)
+    // 2B. FULL-ROOM UNIFIED VEHICLE & ARCHITECTURAL BACKDROP SVGS
     // =========================================================================
-    function renderVehicleBackdropSVG(kind, cols, rows) {
+    function renderVehicleBackdropSVG(kind, cols, rows, minC = 0) {
+      const S = '#1e1e1e';
+
+      // Auto-orient top-down vehicles vertically when rows > cols (reuses horizontal geometry!)
+      if (rows > cols && (kind === 'ubahn' || kind === 'sbahn' || kind === 'bus')) {
+        const inner = renderVehicleBackdropSVG(kind, rows, cols, minC)
+          .replace(/^<svg[^>]*>/, '')
+          .replace(/<\/svg>\s*$/, '');
+        const W = cols * 100;
+        const H = rows * 100;
+        // Bus on right edge faces NORTH (doors west); bus on left edge faces SOUTH (doors east).
+        // U-Bahn / S-Bahn always point nose NORTH.
+        const xform = (kind === 'bus' && minC > 0)
+          ? `translate(0, ${H}) rotate(-90)`
+          : `translate(${W}, 0) rotate(90)`;
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="${xform}">${inner}</g></svg>`;
+      }
+
       const W = cols * 100;
       const H = rows * 100;
-      const S = '#1e1e1e';
+
+      if (kind === 'ubahn_ext') {
+        // Feldstraße Underground U3 — External Side Perspective (c1..c5 open passenger cars!)
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Dark underground track bed -->
+          <rect width="${W}" height="${H}" fill="#172130"/>
+          <line x1="0" y1="88" x2="${W}" y2="88" stroke="#45556e" stroke-width="4"/>
+          <line x1="0" y1="95" x2="${W}" y2="95" stroke="#2d3a4e" stroke-width="3"/>
+          <!-- Sleek Hamburg U3 External Train spanning c1..c5 (x=104..596) -->
+          <rect x="106" y="10" width="488" height="78" rx="22" fill="#f2f5f8" stroke="${S}" stroke-width="4"/>
+          <!-- Yellow Hochbahn roof indicator strips -->
+          <rect x="228" y="8" width="44" height="9" rx="3" fill="#f5c518" stroke="${S}" stroke-width="2"/>
+          <rect x="328" y="8" width="44" height="9" rx="3" fill="#f5c518" stroke="${S}" stroke-width="2"/>
+          <rect x="428" y="8" width="44" height="9" rx="3" fill="#f5c518" stroke="${S}" stroke-width="2"/>
+          <!-- Continuous Hochbahn red lower stripe -->
+          <path d="M 108 73 L 592 73 L 592 80 Q 592 86 572 86 L 128 86 Q 108 86 108 80 Z" fill="#e10019"/>
+          <!-- Subtle carriage divider joints -->
+          <line x1="200" y1="12" x2="200" y2="86" stroke="#8c99a8" stroke-width="2.2"/>
+          <line x1="300" y1="12" x2="300" y2="86" stroke="#8c99a8" stroke-width="2.2"/>
+          <line x1="400" y1="12" x2="400" y2="86" stroke="#8c99a8" stroke-width="2.2"/>
+          <line x1="500" y1="12" x2="500" y2="86" stroke="#8c99a8" stroke-width="2.2"/>
+          <!-- Front Cab (c1) -->
+          <rect x="118" y="24" width="19" height="40" rx="6" fill="#2b384c" stroke="${S}" stroke-width="2.6"/>
+          <rect x="148" y="25" width="40" height="36" rx="7" fill="#a5d8ff" stroke="${S}" stroke-width="2.6"/>
+          <circle cx="116" cy="79" r="5" fill="#ffe066" stroke="${S}" stroke-width="1.8"/>
+          <!-- Passenger Carriages c2, c3, c4 (soft windows & doors) -->
+          <rect x="215" y="25" width="29" height="38" rx="6" fill="#f8b4b4" stroke="${S}" stroke-width="2.5"/>
+          <rect x="256" y="25" width="29" height="38" rx="6" fill="#a5d8ff" stroke="${S}" stroke-width="2.5"/>
+          <rect x="315" y="25" width="29" height="38" rx="6" fill="#f8b4b4" stroke="${S}" stroke-width="2.5"/>
+          <rect x="356" y="25" width="29" height="38" rx="6" fill="#a5d8ff" stroke="${S}" stroke-width="2.5"/>
+          <rect x="415" y="25" width="29" height="38" rx="6" fill="#f8b4b4" stroke="${S}" stroke-width="2.5"/>
+          <rect x="456" y="25" width="29" height="38" rx="6" fill="#a5d8ff" stroke="${S}" stroke-width="2.5"/>
+          <!-- Rear Cab (c5) -->
+          <rect x="512" y="25" width="40" height="36" rx="7" fill="#a5d8ff" stroke="${S}" stroke-width="2.6"/>
+          <rect x="563" y="24" width="19" height="40" rx="6" fill="#2b384c" stroke="${S}" stroke-width="2.6"/>
+          <circle cx="584" cy="79" r="5" fill="#ff6b6b" stroke="${S}" stroke-width="1.8"/>
+        </svg>`;
+      }
+
+      if (kind === 'sbahn_ext') {
+        // Stellingen Outdoor S-Bahn S3 — External Side Perspective (c1..c5 open passenger cars!)
+        const sleepers = [];
+        for (let x = 14; x < W; x += 26) {
+          sleepers.push(`<rect x="${x}" y="76" width="10" height="20" rx="2" fill="#9ea6b0"/>`);
+        }
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Outdoor ballast track bed -->
+          <rect width="${W}" height="${H}" fill="#d2d8df"/>
+          ${sleepers.join('')}
+          <line x1="0" y1="84" x2="${W}" y2="84" stroke="#6c757d" stroke-width="4"/>
+          <line x1="0" y1="92" x2="${W}" y2="92" stroke="#495057" stroke-width="3.5"/>
+          <!-- Iconic Traffic-Red Hamburg S-Bahn Chassis spanning c1..c5 -->
+          <rect x="106" y="10" width="488" height="74" rx="20" fill="#d92626" stroke="${S}" stroke-width="4"/>
+          <!-- Light silver roof band + Green S3 badges -->
+          <rect x="118" y="12" width="464" height="10" rx="5" fill="#e9ecef"/>
+          <rect x="230" y="7" width="40" height="12" rx="4" fill="#2f9e44" stroke="${S}" stroke-width="2"/>
+          <text x="250" y="16.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">S3</text>
+          <rect x="430" y="7" width="40" height="12" rx="4" fill="#2f9e44" stroke="${S}" stroke-width="2"/>
+          <text x="450" y="16.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">S3</text>
+          <!-- Carriage joints -->
+          <line x1="200" y1="14" x2="200" y2="82" stroke="#8a1414" stroke-width="2.4"/>
+          <line x1="300" y1="14" x2="300" y2="82" stroke="#8a1414" stroke-width="2.4"/>
+          <line x1="400" y1="14" x2="400" y2="82" stroke="#8a1414" stroke-width="2.4"/>
+          <line x1="500" y1="14" x2="500" y2="82" stroke="#8a1414" stroke-width="2.4"/>
+          <!-- Front Cab (c1) -->
+          <rect x="117" y="26" width="20" height="36" rx="6" fill="#2b384c" stroke="${S}" stroke-width="2.5"/>
+          <rect x="148" y="26" width="40" height="34" rx="6" fill="#a5d8ff" stroke="${S}" stroke-width="2.5"/>
+          <circle cx="116" cy="73" r="4.8" fill="#ffe066" stroke="${S}" stroke-width="1.8"/>
+          <!-- Carriages c2, c3, c4 (crisp white sliding doors + blue windows) -->
+          <rect x="213" y="25" width="32" height="48" rx="5" fill="#ffffff" stroke="${S}" stroke-width="2.5"/>
+          <rect x="218" y="30" width="22" height="22" rx="3" fill="#a5d8ff"/>
+          <rect x="255" y="26" width="32" height="34" rx="6" fill="#a5d8ff" stroke="${S}" stroke-width="2.5"/>
+          <rect x="313" y="26" width="32" height="34" rx="6" fill="#a5d8ff" stroke="${S}" stroke-width="2.5"/>
+          <rect x="355" y="25" width="32" height="48" rx="5" fill="#ffffff" stroke="${S}" stroke-width="2.5"/>
+          <rect x="360" y="30" width="22" height="22" rx="3" fill="#a5d8ff"/>
+          <rect x="413" y="25" width="32" height="48" rx="5" fill="#ffffff" stroke="${S}" stroke-width="2.5"/>
+          <rect x="418" y="30" width="22" height="22" rx="3" fill="#a5d8ff"/>
+          <rect x="455" y="26" width="32" height="34" rx="6" fill="#a5d8ff" stroke="${S}" stroke-width="2.5"/>
+          <!-- Rear Cab (c5) -->
+          <rect x="512" y="26" width="40" height="34" rx="6" fill="#a5d8ff" stroke="${S}" stroke-width="2.5"/>
+          <rect x="563" y="26" width="20" height="36" rx="6" fill="#2b384c" stroke="${S}" stroke-width="2.5"/>
+          <circle cx="584" cy="73" r="4.8" fill="#ff8787" stroke="${S}" stroke-width="1.8"/>
+        </svg>`;
+      }
+
+      if (kind === 'stairs') {
+        // Unified Architectural Staircase (Treppenaufgang!)
+        const treads = [];
+        for (let y = 26; y < H; y += 25) {
+          treads.push(`<rect x="9" y="${y}" width="${W - 18}" height="12" fill="rgba(166,105,36,0.12)"/>`);
+          treads.push(`<line x1="9" y1="${y}" x2="${W - 9}" y2="${y}" stroke="#b86b1c" stroke-width="2.6"/>`);
+        }
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="${W}" height="${H}" fill="#f5e4c8"/>
+          ${treads.join('')}
+          <!-- Side wooden/terracotta handrails -->
+          <rect x="0" y="0" width="9" height="${H}" fill="#c96b14"/>
+          <rect x="${W - 9}" y="0" width="9" height="${H}" fill="#c96b14"/>
+          <!-- Clean upward direction arrow -->
+          <line x1="${W / 2}" y1="${H - 22}" x2="${W / 2}" y2="${H / 2 + 12}" stroke="#9c5a22" stroke-width="4.5" stroke-linecap="round"/>
+          <polyline points="${W / 2 - 14},${H / 2 + 27} ${W / 2},${H / 2 + 11} ${W / 2 + 14},${H / 2 + 27}" fill="none" stroke="#9c5a22" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+
+      if (kind === 'platform_u3' || kind === 'platform_s3') {
+        // Subway / S-Bahn Platform with bright yellow tactile Blindenleitsystem strip!
+        const stripY = kind === 'platform_u3' ? H - 14 : 0;
+        const lines = [];
+        for (let x = 33; x < W; x += 33.33) {
+          lines.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(30,30,30,0.06)" stroke-width="1.5"/>`);
+        }
+        for (let y = 33; y < H; y += 33.33) {
+          lines.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="rgba(30,30,30,0.06)" stroke-width="1.5"/>`);
+        }
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="${W}" height="${H}" fill="#eceef1"/>
+          ${lines.join('')}
+          <rect x="0" y="${stripY}" width="${W}" height="14" fill="#f5c518"/>
+          <line x1="0" y1="${kind === 'platform_u3' ? stripY : 14}" x2="${W}" y2="${kind === 'platform_u3' ? stripY : 14}" stroke="#c99c00" stroke-width="2"/>
+        </svg>`;
+      }
+
+      if (kind === 'verteiler') {
+        // Feldstraße Underground Abgangskontrolle with ← AUSGANG / AUSGANG → signs!
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="${W}" height="${H}" fill="#e6f0ee"/>
+          <!-- Subtle walkway guide dashes -->
+          <line x1="114" y1="50" x2="186" y2="50" stroke="#9ab4af" stroke-width="3.2" stroke-dasharray="10 8"/>
+          <line x1="314" y1="50" x2="386" y2="50" stroke="#9ab4af" stroke-width="3.2" stroke-dasharray="10 8"/>
+          <line x1="14" y1="150" x2="186" y2="150" stroke="#9ab4af" stroke-width="3.2" stroke-dasharray="10 8"/>
+          <line x1="314" y1="150" x2="486" y2="150" stroke="#9ab4af" stroke-width="3.2" stroke-dasharray="10 8"/>
+          <!-- Left ← AUSGANG badge & exit mat -->
+          <rect x="10" y="9" width="80" height="20" rx="7" fill="#0d8a55" stroke="${S}" stroke-width="2.2"/>
+          <text x="50" y="22.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">← AUSGANG</text>
+          <rect x="16" y="38" width="68" height="48" rx="12" fill="rgba(13,138,85,0.12)" stroke="#0d8a55" stroke-width="2.6" stroke-dasharray="6 5"/>
+          <path d="M60 62 L38 62 M46 53 L37 62 L46 71" fill="none" stroke="#0d8a55" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Right AUSGANG → badge & exit mat -->
+          <rect x="${W - 90}" y="9" width="80" height="20" rx="7" fill="#0d8a55" stroke="${S}" stroke-width="2.2"/>
+          <text x="${W - 50}" y="22.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">AUSGANG →</text>
+          <rect x="${W - 84}" y="38" width="68" height="48" rx="12" fill="rgba(13,138,85,0.12)" stroke="#0d8a55" stroke-width="2.6" stroke-dasharray="6 5"/>
+          <path d="M${W - 60} 62 L${W - 38} 62 M${W - 46} 53 L${W - 37} 62 L${W - 46} 71" fill="none" stroke="#0d8a55" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
 
       if (kind === 'ubahn') {
         // Hamburg DT5 U-Bahn (silver-white body + red Hochbahn accent, nose on left!)
@@ -2482,48 +2726,48 @@
         diffClass: 'diff-easy',
         title: 'Hoheluftbrücke: Schwarzfahrt am Isebek',
         story: 'Zwischen dem U3-Viadukt, dem MetroBus M5 und dem Isebek-Ufer wird Ticketprüfer Lutz tot aufgefunden — sein Prüf-Terminal blinkt auf „Keine Verbindung“. Wer war mit Lutz allein im selben Bereich?',
-        solvedText: 'Arne war ohne gültiges Ticket in den MetroBus M5 eingestiegen und blockierte den hinteren Ausstieg. Als Lutz ihn dort allein erwischte, wollte Arne das erhöhte Beförderungsentgelt um jeden Preis verhindern.',
+        solvedText: 'Arne war ohne gültiges Ticket in die U3 eingestiegen und blockierte die hintere Tür. Als Lutz ihn dort allein erwischte, wollte Arne das erhöhte Beförderungsentgelt um jeden Preis verhindern.',
         rooms: {
-          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
-          TH: { name: 'Ticket-Halle' },
-          HS: { name: 'Hochbahnsteig' },
           IU: { name: 'Isebek-Ufer' },
-          VP: { name: 'Vorplatz' },
+          TH: { name: 'Ticket-Halle' },
           MB: { name: 'MetroBus', vehicle: 'bus' },
+          HS: { name: 'Hochbahnsteig' },
+          VP: { name: 'Vorplatz' },
+          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
         },
         roomRows: [
-          ['UB', 'UB', 'UB', 'UB', 'TH', 'TH', 'TH'],
-          ['UB', 'UB', 'UB', 'UB', 'TH', 'TH', 'TH'],
-          ['HS', 'HS', 'HS', 'HS', 'IU', 'IU', 'IU'],
-          ['HS', 'HS', 'HS', 'HS', 'IU', 'IU', 'IU'],
-          ['VP', 'VP', 'VP', 'IU', 'IU', 'IU', 'IU'],
-          ['VP', 'VP', 'VP', 'MB', 'MB', 'MB', 'MB'],
-          ['VP', 'VP', 'VP', 'MB', 'MB', 'MB', 'MB'],
+          ['IU', 'IU', 'IU', 'TH', 'TH', 'MB', 'MB'],
+          ['IU', 'IU', 'IU', 'TH', 'TH', 'MB', 'MB'],
+          ['IU', 'IU', 'IU', 'TH', 'TH', 'MB', 'MB'],
+          ['HS', 'HS', 'HS', 'HS', 'VP', 'MB', 'MB'],
+          ['HS', 'HS', 'HS', 'HS', 'VP', 'VP', 'VP'],
+          ['UB', 'UB', 'UB', 'UB', 'VP', 'VP', 'VP'],
+          ['UB', 'UB', 'UB', 'UB', 'VP', 'VP', 'VP'],
         ],
         objects: [
-          { r: 0, c: 0, type: 'fahrer_ubahn', blocked: true },
-          { r: 1, c: 4, type: 'automat', blocked: true },
-          { r: 1, c: 6, type: 'tresen', blocked: true },
-          { r: 2, c: 0, type: 'bank', blocked: false },
+          { r: 0, c: 0, type: 'baum', blocked: true },
+          { r: 0, c: 2, type: 'poller', blocked: true },
+          { r: 0, c: 3, type: 'tresen', blocked: true },
+          { r: 0, c: 5, type: 'fahrer_bus', blocked: true },
+          { r: 1, c: 1, type: 'baum', blocked: true },
           { r: 2, c: 3, type: 'automat', blocked: true },
-          { r: 2, c: 5, type: 'baum', blocked: true },
-          { r: 3, c: 5, type: 'baum', blocked: true },
-          { r: 4, c: 1, type: 'infotafel', blocked: true },
-          { r: 4, c: 6, type: 'poller', blocked: true },
-          { r: 5, c: 2, type: 'baum', blocked: true },
-          { r: 5, c: 3, type: 'checkin', blocked: false },
-          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+          { r: 3, c: 1, type: 'bank', blocked: false },
+          { r: 3, c: 3, type: 'automat', blocked: true },
+          { r: 4, c: 5, type: 'checkin', blocked: false },
+          { r: 4, c: 6, type: 'infotafel', blocked: true },
+          { r: 5, c: 0, type: 'fahrer_ubahn', blocked: true },
+          { r: 6, c: 4, type: 'baum', blocked: true },
         ],
         people: [
           { id: 'jule', avatar: 'bente', name: 'Jule', color: '#9bd9c8', clue: 'Sie saß auf der <strong>Bank</strong>.' },
-          { id: 'malte', avatar: 'marten', name: 'Malte', color: '#e9c78f', clue: 'Er war in der <strong>U-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, und genau eine <strong>Spalte östlich</strong> von jemandem auf einer <strong>Bank</strong>.' },
-          { id: 'dirk', avatar: 'oskar', name: 'Dirk', color: '#c9b8e0', clue: 'Er war zusammen mit <strong>Jule</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und genau <strong>zwei Spalten östlich</strong> von <strong>Jule</strong>.' },
-          { id: 'katja', avatar: 'nele', name: 'Katja', color: '#ecb7c5', clue: 'Sie war in der <strong>Ticket-Halle</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und <strong>nicht neben</strong> einem <strong>Tresen</strong>.' },
-          { id: 'arne', avatar: 'lasse', name: 'Arne', color: '#f0c4a0', clue: 'Er war im <strong>MetroBus</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Katja</strong>.' },
-          { id: 'sina', avatar: 'wiebke', name: 'Sina', color: '#b7dba2', clue: 'Sie war am <strong>Isebek-Ufer</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong>, <strong>nicht neben</strong> einem <strong>Poller</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Katja</strong>.' },
+          { id: 'malte', avatar: 'marten', name: 'Malte', color: '#e9c78f', clue: 'Er stand an der <strong>Check-in-Säule</strong>.' },
+          { id: 'sina', avatar: 'wiebke', name: 'Sina', color: '#b7dba2', clue: 'Sie war am <strong>Isebek-Ufer</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong> und <strong>nicht neben</strong> einem <strong>Poller</strong>. Sie war genau eine <strong>Spalte westlich</strong> von <strong>Jule</strong>.' },
+          { id: 'katja', avatar: 'nele', name: 'Katja', color: '#ecb7c5', clue: 'Sie war in der <strong>Ticket-Halle</strong>, <strong>nicht neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
+          { id: 'dirk', avatar: 'oskar', name: 'Dirk', color: '#c9b8e0', clue: 'Er war im <strong>MetroBus</strong> und stand <strong>neben</strong> dem <strong>Fahrerplatz</strong>.' },
+          { id: 'arne', avatar: 'lasse', name: 'Arne', color: '#f0c4a0', clue: 'Er war in der <strong>U-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Jule</strong> und eine <strong>Zeile südlich</strong> von <strong>Malte</strong>.' },
           { id: 'lutz', avatar: 'soenke', name: 'Lutz', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
         ],
-        solution: { jule: [2, 0], malte: [1, 1], dirk: [3, 2], katja: [0, 5], arne: [5, 6], sina: [4, 4], lutz: [6, 3] },
+        solution: { jule: [3, 1], malte: [4, 5], sina: [2, 0], katja: [1, 4], dirk: [0, 6], arne: [5, 2], lutz: [6, 3] },
         murdererId: 'arne',
       },
 
@@ -2687,54 +2931,61 @@
 
       {
         id: 'feldstrasse',
-        tabLabel: 'Feldstraße / Dom',
+        tabLabel: 'Feldstraße',
         diffLabel: 'Mittel',
         diffClass: 'diff-medium',
-        title: 'Feldstraße / Dom: Freifahrt aufs Heiligengeistfeld',
-        story: 'Zum Dom-Feuerwerk herrscht Ausnahmezustand an der Feldstraße. Zwischen U3, Dom-Buden, Ticket-Container und Hochbahn-Bus wird Prüferin Rike leblos entdeckt. Ihre letzte Meldung: „Kombiticket manipuliert!“',
-        solvedText: 'Knut hatte ein Jahrmarkt-Los als HVV-Kurzstreckenticket ausgegeben. Als Rike ihn hinten im wartenden Hochbahn-Bus allein überprüfte, nutzte er den Knall des Dom-Feuerwerks als Deckung.',
+        title: 'Feldstraße: Schichtende im Untergrund',
+        story: 'Kurz vor Betriebsschluss wird HVV-Prüferin Rike im U-Bahnhof Feldstraße tot aufgefunden — zwischen Aufenthaltsraum, Abgangskontrolle, HVV-Wache, Treppe, Kiosk, Bahnsteig U3 und der wartenden U-Bahn. Wer war allein mit ihr?',
+        solvedText: 'Knut war mit einem gefälschten Kontroll-Ausweis in die U-Bahn-Station gelangt. Als Rike ihn allein auf dem Bahnsteig U3 neben der U3-Säule entlarvte, verhinderte er, dass sie die Wache rufen konnte.',
         rooms: {
-          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
-          TC: { name: 'Ticket-Container' },
-          DE: { name: 'Dom-Eingang' },
-          HF: { name: 'Heiligengeistfeld' },
-          BV: { name: 'Bunker-Vorplatz' },
-          BU: { name: 'Hochbahn-Bus', vehicle: 'bus' },
+          AU: { name: 'Aufenthalt', labelCell: [0, 0] },
+          VE: { name: 'Abgangskontrolle', backdrop: 'verteiler', labelCell: [1, 2] },
+          WA: { name: 'HVV-Wache' },
+          TR: { name: 'Treppe', backdrop: 'stairs', labelCell: [2, 3] },
+          KI: { name: 'Kiosk' },
+          BS: { name: 'Bahnsteig U3', backdrop: 'platform_u3', labelCell: [5, 0] },
+          U3: { name: 'U-Bahn U3', vehicle: 'ubahn_ext', labelCell: [6, 3] },
         },
         roomRows: [
-          ['UB', 'UB', 'UB', 'UB', 'TC', 'TC', 'TC'],
-          ['UB', 'UB', 'UB', 'UB', 'TC', 'TC', 'TC'],
-          ['DE', 'DE', 'DE', 'DE', 'HF', 'HF', 'HF'],
-          ['DE', 'DE', 'DE', 'DE', 'HF', 'HF', 'HF'],
-          ['BV', 'BV', 'BV', 'HF', 'HF', 'HF', 'HF'],
-          ['BV', 'BV', 'BV', 'BU', 'BU', 'BU', 'BU'],
-          ['BV', 'BV', 'BV', 'BU', 'BU', 'BU', 'BU'],
+          ['AU', 'AU', 'VE', 'VE', 'VE', 'VE', 'VE'],
+          ['AU', 'AU', 'VE', 'VE', 'VE', 'VE', 'VE'],
+          ['WA', 'WA', 'WA', 'TR', 'KI', 'KI', 'KI'],
+          ['WA', 'WA', 'WA', 'TR', 'KI', 'KI', 'KI'],
+          ['BS', 'BS', 'BS', 'BS', 'BS', 'BS', 'BS'],
+          ['BS', 'BS', 'BS', 'BS', 'BS', 'BS', 'BS'],
+          ['U3', 'U3', 'U3', 'U3', 'U3', 'U3', 'U3'],
         ],
         objects: [
-          { r: 0, c: 0, type: 'fahrer_ubahn', blocked: true },
-          { r: 1, c: 4, type: 'automat', blocked: true },
-          { r: 1, c: 6, type: 'tresen', blocked: true },
-          { r: 2, c: 0, type: 'sperre', blocked: true },
-          { r: 2, c: 2, type: 'checkin', blocked: false },
-          { r: 2, c: 5, type: 'dombude', blocked: true },
-          { r: 3, c: 1, type: 'automat', blocked: true },
-          { r: 4, c: 2, type: 'baum', blocked: true },
-          { r: 4, c: 5, type: 'dombude', blocked: true },
-          { r: 5, c: 1, type: 'baum', blocked: true },
-          { r: 5, c: 3, type: 'checkin', blocked: false },
-          { r: 6, c: 1, type: 'bank', blocked: false },
-          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+          { r: 0, c: 0, type: 'dienstpult', blocked: true },
+          { r: 0, c: 1, type: 'kaffeetisch', blocked: true },
+          { r: 1, c: 0, type: 'stuhl', blocked: false },
+          { r: 0, c: 4, type: 'automat', blocked: true },
+          { r: 1, c: 4, type: 'sperre', blocked: true },
+          { r: 2, c: 0, type: 'dienstpult', blocked: true },
+          { r: 2, c: 1, type: 'stuhl', blocked: false },
+          { r: 3, c: 0, type: 'schliessfach', blocked: true },
+          { r: 2, c: 4, type: 'kiosk_theke', blocked: true },
+          { r: 2, c: 5, type: 'stuhl', blocked: false },
+          { r: 2, c: 6, type: 'kiosk_regal', blocked: true },
+          { r: 3, c: 6, type: 'automat', blocked: true },
+          { r: 4, c: 0, type: 'bank', blocked: false },
+          { r: 4, c: 2, type: 'u3_saeule', blocked: true },
+          { r: 4, c: 4, type: 'bank', blocked: false },
+          { r: 4, c: 6, type: 'infotafel', blocked: true },
+          { r: 5, c: 5, type: 'checkin', blocked: false },
+          { r: 6, c: 0, type: 'tunnel', blocked: true },
+          { r: 6, c: 6, type: 'tunnel', blocked: true },
         ],
         people: [
-          { id: 'mira', avatar: 'joerdis', name: 'Mira', color: '#a8cde6', clue: 'Sie stand an einer <strong>Check-in-Säule</strong>.' },
-          { id: 'jannis', avatar: 'lasse', name: 'Jannis', color: '#f0c4a0', clue: 'Er war zusammen mit <strong>Mira</strong> und genau eine <strong>Spalte östlich</strong> von ihr.' },
-          { id: 'benno', avatar: 'marten', name: 'Benno', color: '#e9c78f', clue: 'Er war in der <strong>U-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Mira</strong>.' },
-          { id: 'tessa', avatar: 'anke', name: 'Tessa', color: '#e6b3be', clue: 'Sie war im <strong>Ticket-Container</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und <strong>nicht neben</strong> einem <strong>Tresen</strong>.' },
-          { id: 'hanna', avatar: 'maike', name: 'Hanna', color: '#c6b7dc', clue: 'Sie war auf dem <strong>Bunker-Vorplatz</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong> und <strong>nicht</strong> auf einer <strong>Bank</strong>.' },
-          { id: 'knut', avatar: 'oskar', name: 'Knut', color: '#c9b8e0', clue: 'Er war im <strong>Hochbahn-Bus</strong>, <strong>neben</strong> dem <strong>Fahrerplatz</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Tessa</strong>.' },
+          { id: 'hanna', avatar: 'maike', name: 'Hanna', color: '#c6b7dc', clue: 'Sie saß auf einem <strong>Stuhl</strong> und war <strong>neben</strong> einem <strong>Dienstpult</strong>.' },
+          { id: 'jannis', avatar: 'lasse', name: 'Jannis', color: '#f0c4a0', clue: 'Er war auf der <strong>Treppe</strong> und genau eine <strong>Zeile südlich</strong> von <strong>Hanna</strong>.' },
+          { id: 'mira', avatar: 'joerdis', name: 'Mira', color: '#a8cde6', clue: 'Sie war im <strong>Kiosk</strong>, <strong>neben</strong> der <strong>Kiosk-Theke</strong> und genau eine <strong>Zeile südlich</strong> von <strong>Jannis</strong>.' },
+          { id: 'tessa', avatar: 'anke', name: 'Tessa', color: '#e6b3be', clue: 'Sie war in der <strong>Abgangskontrolle</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und <strong>nicht neben</strong> einer <strong>Kontroll-Sperre</strong>. Sie war <strong>östlich</strong> von <strong>Mira</strong>.' },
+          { id: 'benno', avatar: 'marten', name: 'Benno', color: '#e9c78f', clue: 'Er war in der <strong>U-Bahn U3</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Jannis</strong>.' },
+          { id: 'knut', avatar: 'oskar', name: 'Knut', color: '#c9b8e0', clue: 'Er war auf dem <strong>Bahnsteig U3</strong>, <strong>nicht</strong> auf einer <strong>Bank</strong> und <strong>neben</strong> der <strong>U3-Säule</strong>.' },
           { id: 'rike', avatar: 'gesa', name: 'Rike', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
         ],
-        solution: { mira: [2, 2], jannis: [3, 3], benno: [1, 1], tessa: [0, 5], hanna: [4, 0], knut: [5, 6], rike: [6, 4] },
+        solution: { hanna: [1, 0], jannis: [2, 3], mira: [3, 4], tessa: [0, 6], benno: [6, 2], knut: [4, 1], rike: [5, 5] },
         murdererId: 'knut',
       },
 
@@ -2744,49 +2995,48 @@
         diffLabel: 'Mittel',
         diffClass: 'diff-medium',
         title: 'Wandsbek Markt: Umstieg ohne Fahrschein',
-        story: 'An einem der geschäftigsten Busbahnhöfe Europas bricht HVV-Kontrolleur Gerd tot zusammen. Zwei Check-in-Säulen, MetroBus und die U1 — erst durch das Zusammenspiel aller Hinweise entlarvst du den Täter!',
-        solvedText: 'Lotte hatte am Check-in in der U1 schnell ein abgelaufenes Einzelticket vorgetäuscht. Als Gerd sie allein im letzten Wagen stellte, zog sie die Türnotentriegelung und entkam Richtung Wandsbeker Chaussee.',
+        story: 'An einem der geschäftigsten Busbahnhöfe Europas bricht HVV-Kontrolleur Gerd tot zusammen. MetroBus links, U-Bahn rechts und die zentrale Busbahnhof-Insel dazwischen — erst alle Hinweise zusammen entlarven den Täter!',
+        solvedText: 'Lotte hatte beim Umstieg von der Busbahnhof-Insel in die U1 ein abgelaufenes Einzelticket vorgetäuscht. Als Gerd sie allein im letzten Wagen stellte, zog sie die Türnotentriegelung und entkam Richtung Wandsbeker Chaussee.',
         rooms: {
-          MB: { name: 'MetroBus', vehicle: 'bus' },
-          HS: { name: 'HVV-Service' },
-          BI: { name: 'Busbahnhof-Insel' },
           MP: { name: 'Marktplatz' },
-          ZE: { name: 'Zwischenebene' },
+          HS: { name: 'HVV-Service' },
+          MB: { name: 'MetroBus', vehicle: 'bus' },
+          BI: { name: 'Busbahnhof-Insel' },
           UB: { name: 'U-Bahn', vehicle: 'ubahn' },
+          ZE: { name: 'Zwischenebene' },
         },
         roomRows: [
-          ['MB', 'MB', 'MB', 'MB', 'HS', 'HS', 'HS'],
-          ['MB', 'MB', 'MB', 'MB', 'HS', 'HS', 'HS'],
-          ['BI', 'BI', 'BI', 'MP', 'MP', 'MP', 'MP'],
-          ['BI', 'BI', 'BI', 'MP', 'MP', 'MP', 'MP'],
-          ['ZE', 'ZE', 'ZE', 'MP', 'MP', 'MP', 'MP'],
-          ['ZE', 'ZE', 'ZE', 'UB', 'UB', 'UB', 'UB'],
-          ['ZE', 'ZE', 'ZE', 'UB', 'UB', 'UB', 'UB'],
+          ['MP', 'MP', 'MP', 'HS', 'HS', 'HS', 'HS'],
+          ['MB', 'MB', 'MP', 'HS', 'HS', 'HS', 'HS'],
+          ['MB', 'MB', 'BI', 'BI', 'BI', 'UB', 'UB'],
+          ['MB', 'MB', 'BI', 'BI', 'BI', 'UB', 'UB'],
+          ['MB', 'MB', 'BI', 'BI', 'BI', 'UB', 'UB'],
+          ['ZE', 'ZE', 'BI', 'BI', 'BI', 'UB', 'UB'],
+          ['ZE', 'ZE', 'ZE', 'ZE', 'ZE', 'ZE', 'ZE'],
         ],
         objects: [
-          { r: 0, c: 4, type: 'automat', blocked: true },
+          { r: 0, c: 0, type: 'baum', blocked: true },
           { r: 0, c: 5, type: 'tresen', blocked: true },
-          { r: 1, c: 3, type: 'fahrer_bus', blocked: true },
-          { r: 2, c: 1, type: 'checkin', blocked: false },
-          { r: 2, c: 5, type: 'infotafel', blocked: true },
-          { r: 3, c: 2, type: 'automat', blocked: true },
-          { r: 3, c: 6, type: 'bank', blocked: false },
-          { r: 4, c: 1, type: 'schliessfach', blocked: true },
-          { r: 4, c: 5, type: 'baum', blocked: true },
-          { r: 5, c: 3, type: 'fahrer_ubahn', blocked: true },
-          { r: 5, c: 6, type: 'checkin', blocked: false },
-          { r: 6, c: 0, type: 'automat', blocked: true },
+          { r: 1, c: 3, type: 'automat', blocked: true },
+          { r: 2, c: 3, type: 'checkin', blocked: false },
+          { r: 2, c: 5, type: 'fahrer_ubahn', blocked: true },
+          { r: 4, c: 1, type: 'fahrer_bus', blocked: true },
+          { r: 4, c: 4, type: 'bank', blocked: false },
+          { r: 5, c: 0, type: 'schliessfach', blocked: true },
+          { r: 5, c: 2, type: 'infotafel', blocked: true },
+          { r: 6, c: 2, type: 'checkin', blocked: false },
+          { r: 6, c: 5, type: 'automat', blocked: true },
         ],
         people: [
           { id: 'matti', avatar: 'jan', name: 'Matti', color: '#f2dc94', clue: 'Er stand an einer <strong>Check-in-Säule</strong>.' },
-          { id: 'bodo', avatar: 'hannes', name: 'Bodo', color: '#95d89e', clue: 'Er war zusammen mit <strong>Matti</strong> und genau eine <strong>Spalte westlich</strong> von ihm.' },
-          { id: 'thilo', avatar: 'eike', name: 'Thilo', color: '#c0b3d9', clue: 'Er war im <strong>MetroBus</strong>, <strong>nicht neben</strong> dem <strong>Fahrerplatz</strong>, und genau eine <strong>Spalte östlich</strong> von <strong>Matti</strong>.' },
-          { id: 'frauke', avatar: 'freja', name: 'Frauke', color: '#a6d4e6', clue: 'Sie war im <strong>HVV-Service</strong>, <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
-          { id: 'ragna', avatar: 'tabea', name: 'Ragna', color: '#f1c2ab', clue: 'Sie war auf dem <strong>Marktplatz</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong>, und genau eine <strong>Spalte östlich</strong> von <strong>Thilo</strong>.' },
-          { id: 'lotte', avatar: 'wiebke', name: 'Lotte', color: '#b7dba2', clue: 'Sie stand an einer <strong>Check-in-Säule</strong> und war genau eine <strong>Spalte östlich</strong> von <strong>Frauke</strong>.' },
+          { id: 'bodo', avatar: 'hannes', name: 'Bodo', color: '#95d89e', clue: 'Er war zusammen mit <strong>Matti</strong>, <strong>nicht neben</strong> einer <strong>Abfahrtstafel</strong>, und genau eine <strong>Spalte westlich</strong> von ihm.' },
+          { id: 'frauke', avatar: 'freja', name: 'Frauke', color: '#a6d4e6', clue: 'Sie war im <strong>HVV-Service</strong>, <strong>neben</strong> einem <strong>Tresen</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Matti</strong>.' },
+          { id: 'thilo', avatar: 'eike', name: 'Thilo', color: '#c0b3d9', clue: 'Er war im <strong>MetroBus</strong>, <strong>nicht neben</strong> dem <strong>Fahrerplatz</strong>, und genau eine <strong>Zeile südlich</strong> von <strong>Frauke</strong>.' },
+          { id: 'ragna', avatar: 'tabea', name: 'Ragna', color: '#f1c2ab', clue: 'Sie war in der <strong>Zwischenebene</strong> und stand <strong>neben</strong> einer <strong>Check-in-Säule</strong>.' },
+          { id: 'lotte', avatar: 'wiebke', name: 'Lotte', color: '#b7dba2', clue: 'Sie war in der <strong>U-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, <strong>nördlich</strong> und <strong>östlich</strong> von <strong>Gerd</strong>.' },
           { id: 'gerd', avatar: 'fiete', name: 'Gerd', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
         ],
-        solution: { matti: [2, 1], bodo: [3, 0], thilo: [0, 2], frauke: [1, 5], ragna: [4, 3], lotte: [5, 6], gerd: [6, 4] },
+        solution: { matti: [2, 3], bodo: [3, 2], frauke: [0, 4], thilo: [1, 0], ragna: [6, 1], lotte: [4, 6], gerd: [5, 5] },
         murdererId: 'lotte',
       },
 
@@ -2796,49 +3046,51 @@
         diffLabel: 'Mittel',
         diffClass: 'diff-medium',
         title: 'Billstedt: Doppel-Stempel am ZOB',
-        story: 'Zwischen U2/U4, ZOB-Steig und Billstedt-Center wird Kontrolleurin Vera kurz vor Ladenschluss ermordet aufgefunden — ein ganzer Stapel entwerteter Kurzstrecken liegt verstreut am Boden. Finde den Mörder!',
+        story: 'Zwischen Billstedt-Center, Treppe zum U-Bahn-Abgang und dem wartenden Hochbahn-Bus wird Kontrolleurin Vera kurz vor Ladenschluss ermordet aufgefunden — ein Stapel entwerteter Kurzstrecken liegt verstreut am Boden. Finde den Mörder!',
         solvedText: 'Sören hatte sich im Billstedt-Center mit einem nachgebauten HVV-Stempel eigene Übergangskarten gebastelt. Als Vera ihn im ruhigen Seitengang allein ertappte, brachte er sie zum Schweigen.',
         rooms: {
-          UB: { name: 'U-Bahn', vehicle: 'ubahn' },
+          BC: { name: 'Billstedt-Center' },
           TH: { name: 'Ticket-Halle' },
           ZS: { name: 'ZOB-Steig' },
-          BC: { name: 'Billstedt-Center' },
           VP: { name: 'Vorplatz' },
+          TR: { name: 'Treppe', backdrop: 'stairs', labelCell: [3, 3] },
+          UA: { name: 'U-Bahn-Abgang' },
           BU: { name: 'Hochbahn-Bus', vehicle: 'bus' },
         },
         roomRows: [
-          ['UB', 'UB', 'UB', 'UB', 'TH', 'TH', 'TH'],
-          ['UB', 'UB', 'UB', 'UB', 'TH', 'TH', 'TH'],
-          ['ZS', 'ZS', 'ZS', 'BC', 'BC', 'BC', 'BC'],
-          ['ZS', 'ZS', 'ZS', 'BC', 'BC', 'BC', 'BC'],
-          ['VP', 'VP', 'VP', 'BC', 'BC', 'BC', 'BC'],
-          ['VP', 'VP', 'VP', 'BU', 'BU', 'BU', 'BU'],
-          ['VP', 'VP', 'VP', 'BU', 'BU', 'BU', 'BU'],
+          ['BC', 'BC', 'BC', 'BC', 'TH', 'TH', 'TH'],
+          ['BC', 'BC', 'BC', 'BC', 'TH', 'TH', 'TH'],
+          ['BC', 'BC', 'BC', 'BC', 'ZS', 'ZS', 'ZS'],
+          ['VP', 'VP', 'VP', 'TR', 'ZS', 'BU', 'BU'],
+          ['VP', 'VP', 'VP', 'TR', 'ZS', 'BU', 'BU'],
+          ['VP', 'VP', 'VP', 'UA', 'ZS', 'BU', 'BU'],
+          ['UA', 'UA', 'UA', 'UA', 'ZS', 'BU', 'BU'],
         ],
         objects: [
-          { r: 0, c: 0, type: 'fahrer_ubahn', blocked: true },
+          { r: 0, c: 0, type: 'kiosk_theke', blocked: true },
+          { r: 1, c: 2, type: 'bank', blocked: false },
           { r: 1, c: 4, type: 'tresen', blocked: true },
           { r: 1, c: 6, type: 'automat', blocked: true },
-          { r: 2, c: 2, type: 'bank', blocked: false },
-          { r: 2, c: 4, type: 'checkin', blocked: false },
-          { r: 3, c: 0, type: 'infotafel', blocked: true },
-          { r: 3, c: 4, type: 'automat', blocked: true },
+          { r: 2, c: 0, type: 'automat', blocked: true },
+          { r: 2, c: 5, type: 'infotafel', blocked: true },
+          { r: 3, c: 5, type: 'fahrer_bus', blocked: true },
+          { r: 4, c: 0, type: 'bank', blocked: false },
           { r: 4, c: 2, type: 'baum', blocked: true },
-          { r: 4, c: 4, type: 'bank', blocked: false },
           { r: 5, c: 1, type: 'baum', blocked: true },
-          { r: 5, c: 3, type: 'checkin', blocked: false },
-          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+          { r: 5, c: 4, type: 'checkin', blocked: false },
+          { r: 6, c: 2, type: 'sperre', blocked: true },
+          { r: 6, c: 6, type: 'checkin', blocked: false },
         ],
         people: [
           { id: 'nadja', avatar: 'nele', name: 'Nadja', color: '#ecb7c5', clue: 'Sie saß auf einer <strong>Bank</strong>.' },
-          { id: 'imke', avatar: 'bente', name: 'Imke', color: '#9bd9c8', clue: 'Sie war in der <strong>U-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Nadja</strong>.' },
+          { id: 'imke', avatar: 'bente', name: 'Imke', color: '#9bd9c8', clue: 'Sie war auf der <strong>Treppe</strong> und genau eine <strong>Zeile nördlich</strong> von <strong>Nadja</strong>.' },
+          { id: 'soeren', avatar: 'torben', name: 'Sören', color: '#eed896', clue: 'Er war im <strong>Billstedt-Center</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>, genau eine <strong>Spalte westlich</strong> von <strong>Imke</strong> und <strong>nördlich</strong> von <strong>Vera</strong>.' },
           { id: 'joern', avatar: 'kalle', name: 'Jörn', color: '#d5c5b2', clue: 'Er war in der <strong>Ticket-Halle</strong>, <strong>nicht neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
-          { id: 'soeren', avatar: 'torben', name: 'Sören', color: '#eed896', clue: 'Er war im <strong>Billstedt-Center</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Jörn</strong> und eine <strong>Zeile südlich</strong> von <strong>Nadja</strong>.' },
-          { id: 'grete', avatar: 'doerte', name: 'Grete', color: '#decbb3', clue: 'Sie war auf dem <strong>Vorplatz</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong> und <strong>nicht neben</strong> einer <strong>Abfahrtstafel</strong>.' },
-          { id: 'helge', avatar: 'bo', name: 'Helge', color: '#a6d4b5', clue: 'Er war im <strong>Hochbahn-Bus</strong>, <strong>nicht neben</strong> dem <strong>Fahrerplatz</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Jörn</strong>.' },
+          { id: 'grete', avatar: 'doerte', name: 'Grete', color: '#decbb3', clue: 'Sie stand an einer <strong>Check-in-Säule</strong> und war genau eine <strong>Spalte westlich</strong> von <strong>Jörn</strong>.' },
+          { id: 'helge', avatar: 'bo', name: 'Helge', color: '#a6d4b5', clue: 'Er war im <strong>Hochbahn-Bus</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Jörn</strong>.' },
           { id: 'vera', avatar: 'gesa', name: 'Vera', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
         ],
-        solution: { nadja: [2, 2], imke: [1, 1], joern: [0, 5], soeren: [3, 6], grete: [6, 0], helge: [5, 4], vera: [4, 3] },
+        solution: { nadja: [4, 0], imke: [3, 3], soeren: [1, 2], joern: [0, 5], grete: [5, 4], helge: [6, 6], vera: [2, 1] },
         murdererId: 'soeren',
       },
 
@@ -2849,50 +3101,49 @@
         diffLabel: 'Schwer',
         diffClass: 'diff-hard',
         title: 'Dammtor: 1.-Klasse-Zuschlag tödlich',
-        story: 'Unter der historischen Glaskuppel von Bahnhof Dammtor wird S-Bahn-Prüfer Anton ermordet aufgefunden. Kein einziger Hinweis nennt direkt ein festes Feld — erst reine Ausschlusslogik entlarvt den Täter!',
+        story: 'Unter der historischen Glaskuppel von Bahnhof Dammtor wird S-Bahn-Prüfer Anton ermordet aufgefunden — zwischen Planten un Blomen, Bahnhofshalle und S-Bahn. Kein einziger Hinweis nennt direkt ein festes Feld!',
         solvedText: 'Gesche saß regelmäßig mit einem normalen AB-Ticket im 1.-Klasse-Abteil der S-Bahn. Als Anton sie am Dammtor allein erwischte und ihren gefälschten Zuschlag einkassierte, verlor sie die Nerven.',
         rooms: {
-          MB: { name: 'MetroBus', vehicle: 'bus' },
           PB: { name: 'Planten un Blomen' },
           BH: { name: 'Bahnhofshalle' },
+          SB: { name: 'S-Bahn', vehicle: 'sbahn' },
           RZ: { name: 'Reisezentrum' },
           FB: { name: 'Fernbahnsteig' },
-          SB: { name: 'S-Bahn', vehicle: 'sbahn' },
+          TH: { name: 'Ticket-Halle' },
         },
         roomRows: [
-          ['MB', 'MB', 'MB', 'MB', 'PB', 'PB', 'PB'],
-          ['MB', 'MB', 'MB', 'MB', 'PB', 'PB', 'PB'],
-          ['BH', 'BH', 'BH', 'PB', 'PB', 'PB', 'PB'],
-          ['BH', 'BH', 'BH', 'RZ', 'RZ', 'RZ', 'RZ'],
-          ['BH', 'BH', 'BH', 'RZ', 'RZ', 'RZ', 'RZ'],
-          ['FB', 'FB', 'FB', 'SB', 'SB', 'SB', 'SB'],
-          ['FB', 'FB', 'FB', 'SB', 'SB', 'SB', 'SB'],
+          ['PB', 'PB', 'PB', 'BH', 'BH', 'SB', 'SB'],
+          ['PB', 'PB', 'PB', 'BH', 'BH', 'SB', 'SB'],
+          ['PB', 'PB', 'PB', 'BH', 'BH', 'SB', 'SB'],
+          ['RZ', 'RZ', 'RZ', 'BH', 'BH', 'SB', 'SB'],
+          ['RZ', 'RZ', 'RZ', 'BH', 'BH', 'SB', 'SB'],
+          ['FB', 'FB', 'FB', 'FB', 'TH', 'TH', 'TH'],
+          ['FB', 'FB', 'FB', 'FB', 'TH', 'TH', 'TH'],
         ],
         objects: [
-          { r: 0, c: 3, type: 'fahrer_bus', blocked: true },
-          { r: 0, c: 6, type: 'baum', blocked: true },
-          { r: 1, c: 1, type: 'checkin', blocked: false },
-          { r: 1, c: 6, type: 'baum', blocked: true },
-          { r: 2, c: 0, type: 'automat', blocked: true },
-          { r: 2, c: 4, type: 'bank', blocked: false },
-          { r: 3, c: 5, type: 'automat', blocked: true },
-          { r: 4, c: 0, type: 'bank', blocked: false },
-          { r: 4, c: 3, type: 'tresen', blocked: true },
-          { r: 4, c: 5, type: 'tresen', blocked: true },
+          { r: 0, c: 2, type: 'baum', blocked: true },
+          { r: 0, c: 5, type: 'fahrer_sbahn', blocked: true },
+          { r: 1, c: 1, type: 'bank', blocked: false },
+          { r: 2, c: 4, type: 'automat', blocked: true },
+          { r: 3, c: 0, type: 'tresen', blocked: true },
+          { r: 3, c: 2, type: 'tresen', blocked: true },
+          { r: 4, c: 0, type: 'automat', blocked: true },
+          { r: 4, c: 4, type: 'schliessfach', blocked: true },
           { r: 5, c: 1, type: 'infotafel', blocked: true },
-          { r: 5, c: 3, type: 'fahrer_sbahn', blocked: true },
-          { r: 6, c: 0, type: 'schliessfach', blocked: true },
+          { r: 5, c: 5, type: 'checkin', blocked: false },
+          { r: 6, c: 3, type: 'bank', blocked: false },
+          { r: 6, c: 6, type: 'baum', blocked: true },
         ],
         people: [
           { id: 'ulrike', avatar: 'anke', name: 'Ulrike', color: '#e6b3be', clue: 'Sie war im <strong>Reisezentrum</strong>, <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
-          { id: 'falko', avatar: 'marten', name: 'Falko', color: '#e9c78f', clue: 'Er war in der <strong>Bahnhofshalle</strong> und genau eine <strong>Zeile nördlich</strong> von <strong>Ulrike</strong>.' },
-          { id: 'meik', avatar: 'lasse', name: 'Meik', color: '#f0c4a0', clue: 'Er war im <strong>MetroBus</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Falko</strong>.' },
-          { id: 'antje', avatar: 'joerdis', name: 'Antje', color: '#a8cde6', clue: 'Sie war zusammen mit <strong>Meik</strong>, <strong>westlich</strong> von ihm, und stand <strong>neben</strong> einer <strong>Check-in-Säule</strong>.' },
-          { id: 'corinna', avatar: 'maike', name: 'Corinna', color: '#c6b7dc', clue: 'Sie stand <strong>neben</strong> einer <strong>Bank</strong>, aber <strong>nicht</strong> in der <strong>Bahnhofshalle</strong> und <strong>nicht neben</strong> einem <strong>Baum</strong>.' },
-          { id: 'gesche', avatar: 'wiebke', name: 'Gesche', color: '#b7dba2', clue: 'Sie war <strong>nicht neben</strong> dem <strong>S-Bahn-Führerstand</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Corinna</strong> und <strong>nördlich</strong> von <strong>Anton</strong>.' },
+          { id: 'corinna', avatar: 'maike', name: 'Corinna', color: '#c6b7dc', clue: 'Sie stand <strong>neben</strong> einer <strong>Bank</strong> in <strong>Planten un Blomen</strong>, <strong>nicht neben</strong> einem <strong>Baum</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Ulrike</strong>.' },
+          { id: 'falko', avatar: 'marten', name: 'Falko', color: '#e9c78f', clue: 'Er war in der <strong>Bahnhofshalle</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>, und genau eine <strong>Zeile nördlich</strong> von <strong>Corinna</strong>.' },
+          { id: 'antje', avatar: 'joerdis', name: 'Antje', color: '#a8cde6', clue: 'Sie stand <strong>neben</strong> einer <strong>Bank</strong> auf dem <strong>Fernbahnsteig</strong>, <strong>nicht neben</strong> einer <strong>Abfahrtstafel</strong>, genau eine <strong>Spalte westlich</strong> von <strong>Falko</strong> und eine <strong>Zeile südlich</strong> von <strong>Meik</strong>.' },
+          { id: 'meik', avatar: 'lasse', name: 'Meik', color: '#f0c4a0', clue: 'Er war in der <strong>Ticket-Halle</strong>, <strong>neben</strong> einer <strong>Check-in-Säule</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Falko</strong>.' },
+          { id: 'gesche', avatar: 'wiebke', name: 'Gesche', color: '#b7dba2', clue: 'Sie war in der <strong>S-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, genau eine <strong>Zeile südlich</strong> von <strong>Corinna</strong>, sowie <strong>nördlich</strong> und <strong>östlich</strong> von <strong>Anton</strong>.' },
           { id: 'anton', avatar: 'soenke', name: 'Anton', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
         ],
-        solution: { ulrike: [4, 4], falko: [3, 2], meik: [0, 1], antje: [1, 0], corinna: [2, 5], gesche: [5, 6], anton: [6, 3] },
+        solution: { ulrike: [3, 1], corinna: [1, 0], falko: [0, 3], antje: [6, 2], meik: [5, 4], gesche: [2, 6], anton: [4, 5] },
         murdererId: 'gesche',
       },
 
@@ -2902,50 +3153,49 @@
         diffLabel: 'Schwer',
         diffClass: 'diff-hard',
         title: 'Diebsteich: Umleitung im Schienenersatz',
-        story: 'Zwischen Großbaustelle, S3, Ersatz-Bus und provisorischer Kontrollzone wird Tarif-Prüferin Beate tot aufgefunden. Kein einziger Hinweis verrät sofort einen exakten Platz — kombiniere alle Spuren!',
-        solvedText: 'Bjarne hatte für den Schienenersatzverkehr ein manipuliertes Handyticket vorgezeigt. In der engen Kontrollzone zwischen Sperre und Baustellen-Steg war Beate allein mit ihm — sein größter Fehler.',
+        story: 'Mitten in der Großbaustelle Diebsteich schlängelt sich der Baustellen-Steg zwischen Ersatz-Bus, S-Bahn und Kontrollzone — dort wird Tarif-Prüferin Beate tot aufgefunden. Kein einziger Hinweis nennt direkt einen festen Platz!',
+        solvedText: 'Bjarne hatte für den Schienenersatzverkehr ein manipuliertes Handyticket vorgezeigt. Auf dem engen Baustellen-Steg zwischen Ersatz-Bus und Baustellen-Baken war Beate allein mit ihm — sein größter Fehler.',
         rooms: {
           TP: { name: 'Ticket-Pavillon' },
-          SB: { name: 'S-Bahn', vehicle: 'sbahn' },
-          BS: { name: 'Baustellen-Steg' },
           KZ: { name: 'Kontrollzone' },
           EB: { name: 'Ersatz-Bus', vehicle: 'bus' },
+          BS: { name: 'Baustellen-Steg', labelCell: [6, 1] },
+          SB: { name: 'S-Bahn', vehicle: 'sbahn' },
           VP: { name: 'Vorplatz' },
         },
         roomRows: [
-          ['TP', 'TP', 'TP', 'SB', 'SB', 'SB', 'SB'],
-          ['TP', 'TP', 'TP', 'SB', 'SB', 'SB', 'SB'],
-          ['BS', 'BS', 'BS', 'KZ', 'KZ', 'KZ', 'KZ'],
-          ['BS', 'BS', 'BS', 'KZ', 'KZ', 'KZ', 'KZ'],
-          ['BS', 'BS', 'BS', 'VP', 'VP', 'VP', 'VP'],
-          ['EB', 'EB', 'EB', 'EB', 'VP', 'VP', 'VP'],
-          ['EB', 'EB', 'EB', 'EB', 'VP', 'VP', 'VP'],
+          ['TP', 'TP', 'TP', 'KZ', 'KZ', 'KZ', 'KZ'],
+          ['TP', 'TP', 'TP', 'KZ', 'KZ', 'KZ', 'KZ'],
+          ['EB', 'EB', 'BS', 'SB', 'SB', 'SB', 'SB'],
+          ['EB', 'EB', 'BS', 'SB', 'SB', 'SB', 'SB'],
+          ['EB', 'EB', 'BS', 'BS', 'VP', 'VP', 'VP'],
+          ['EB', 'EB', 'BS', 'BS', 'VP', 'VP', 'VP'],
+          ['BS', 'BS', 'BS', 'BS', 'VP', 'VP', 'VP'],
         ],
         objects: [
           { r: 0, c: 1, type: 'tresen', blocked: true },
           { r: 0, c: 2, type: 'automat', blocked: true },
-          { r: 0, c: 3, type: 'fahrer_sbahn', blocked: true },
-          { r: 2, c: 0, type: 'baustelle', blocked: true },
-          { r: 2, c: 3, type: 'sperre', blocked: true },
-          { r: 3, c: 2, type: 'bank', blocked: false },
-          { r: 3, c: 5, type: 'sperre', blocked: true },
-          { r: 4, c: 1, type: 'baustelle', blocked: true },
-          { r: 4, c: 6, type: 'automat', blocked: true },
-          { r: 5, c: 3, type: 'fahrer_bus', blocked: true },
-          { r: 5, c: 5, type: 'infotafel', blocked: true },
-          { r: 6, c: 2, type: 'checkin', blocked: false },
-          { r: 6, c: 4, type: 'baum', blocked: true },
+          { r: 0, c: 3, type: 'sperre', blocked: true },
+          { r: 1, c: 4, type: 'sperre', blocked: true },
+          { r: 3, c: 2, type: 'baustelle', blocked: true },
+          { r: 3, c: 3, type: 'fahrer_sbahn', blocked: true },
+          { r: 4, c: 0, type: 'checkin', blocked: false },
+          { r: 4, c: 6, type: 'infotafel', blocked: true },
+          { r: 5, c: 1, type: 'fahrer_bus', blocked: true },
+          { r: 5, c: 3, type: 'bank', blocked: false },
+          { r: 6, c: 0, type: 'baustelle', blocked: true },
+          { r: 6, c: 5, type: 'baum', blocked: true },
         ],
         people: [
           { id: 'mieke', avatar: 'tabea', name: 'Mieke', color: '#f1c2ab', clue: 'Sie stand <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
-          { id: 'kaja', avatar: 'nele', name: 'Kaja', color: '#ecb7c5', clue: 'Sie war im <strong>Ersatz-Bus</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Mieke</strong>.' },
-          { id: 'svantje', avatar: 'freja', name: 'Svantje', color: '#a6d4e6', clue: 'Sie war zusammen mit <strong>Kaja</strong> und stand <strong>neben</strong> einer <strong>Check-in-Säule</strong>.' },
-          { id: 'ruediger', avatar: 'oskar', name: 'Rüdiger', color: '#c9b8e0', clue: 'Er war auf dem <strong>Baustellen-Steg</strong> und stand <strong>neben</strong> einer <strong>Bank</strong>.' },
-          { id: 'tammo', avatar: 'hannes', name: 'Tammo', color: '#95d89e', clue: 'Er war in der <strong>S-Bahn</strong>, genau eine <strong>Zeile nördlich</strong> von <strong>Mieke</strong> und genau eine <strong>Spalte westlich</strong> von jemandem in der <strong>Kontrollzone</strong>.' },
-          { id: 'bjarne', avatar: 'eike', name: 'Bjarne', color: '#c0b3d9', clue: 'Er war <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong> und <strong>nicht neben</strong> einer <strong>Kontroll-Sperre</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Tammo</strong> und <strong>nördlich</strong> von <strong>Beate</strong>.' },
+          { id: 'kaja', avatar: 'nele', name: 'Kaja', color: '#ecb7c5', clue: 'Sie war im <strong>Ersatz-Bus</strong>, stand <strong>neben</strong> einer <strong>Check-in-Säule</strong> und war genau eine <strong>Spalte westlich</strong> von <strong>Mieke</strong>.' },
+          { id: 'bjarne', avatar: 'eike', name: 'Bjarne', color: '#c0b3d9', clue: 'Er war auf dem <strong>Baustellen-Steg</strong>, stand <strong>neben</strong> einer <strong>Baustellen-Bake</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Mieke</strong> und <strong>nördlich</strong> von <strong>Beate</strong>.' },
+          { id: 'ruediger', avatar: 'oskar', name: 'Rüdiger', color: '#c9b8e0', clue: 'Er war auf dem <strong>Vorplatz</strong>, <strong>neben</strong> einer <strong>Abfahrtstafel</strong> und <strong>nicht neben</strong> einem <strong>Baum</strong>. Er war genau eine <strong>Zeile südlich</strong> von <strong>Bjarne</strong>.' },
+          { id: 'tammo', avatar: 'hannes', name: 'Tammo', color: '#95d89e', clue: 'Er war in der <strong>Kontrollzone</strong>, <strong>nicht neben</strong> einer <strong>Kontroll-Sperre</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Rüdiger</strong>.' },
+          { id: 'svantje', avatar: 'freja', name: 'Svantje', color: '#a6d4e6', clue: 'Sie war in der <strong>S-Bahn</strong>, <strong>nicht neben</strong> dem <strong>Führerstand</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Tammo</strong>.' },
           { id: 'beate', avatar: 'gesa', name: 'Beate', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
         ],
-        solution: { mieke: [1, 1], kaja: [5, 0], svantje: [6, 3], ruediger: [4, 2], tammo: [0, 5], bjarne: [2, 6], beate: [3, 4] },
+        solution: { mieke: [1, 1], kaja: [3, 0], bjarne: [4, 2], ruediger: [5, 6], tammo: [0, 5], svantje: [2, 4], beate: [6, 3] },
         murdererId: 'bjarne',
       },
 
@@ -2955,50 +3205,47 @@
         diffLabel: 'Schwer',
         diffClass: 'diff-hard',
         title: 'Lüneburg: Tarifgrenze im Metronom RE3',
-        story: 'Am südlichen Rand des HVV-Netzes wartet der gelb-blaue Metronom RE3 nach Hamburg — da wird Zugbegleiter Detlef tot im Wagen gefunden! Knacke das Zusammenspiel aus Metronom, RegionalBus und Bahnhofshalle!',
-        solvedText: 'Solveig pendelte täglich aus Lüneburg, löste aber immer nur bis Harburg. Als Detlef sie kurz vor Abfahrt allein im vorderen Teil des Metronom RE3 erwischte, ließ sie den Zug ohne ihn nicht abfahren.',
+        story: 'Am südlichen Rand des HVV-Netzes wartet der lange gelb-blaue Metronom RE3 nach Hamburg — da wird Zugbegleiter Detlef tot im Wagen gefunden! Knacke das Zusammenspiel aus Salzstadt-Platz, Bahnhofshalle, Treppe und Metronom!',
+        solvedText: 'Solveig pendelte täglich aus Lüneburg, löste aber immer nur bis Harburg. Als Detlef sie kurz vor Abfahrt allein im Metronom RE3 erwischte, ließ sie den Zug ohne ihn nicht abfahren.',
         rooms: {
-          ME: { name: 'Metronom RE3', vehicle: 'metronom' },
-          HI: { name: 'HVV-Info' },
-          ZS: { name: 'ZOB-Steig' },
-          BH: { name: 'Bahnhofshalle' },
           SP: { name: 'Salzstadt-Platz' },
-          RB: { name: 'RegionalBus', vehicle: 'bus' },
+          BH: { name: 'Bahnhofshalle' },
+          HI: { name: 'HVV-Info', labelCell: [0, 5] },
+          ZS: { name: 'ZOB-Steig' },
+          TR: { name: 'Treppe', backdrop: 'stairs', labelCell: [3, 4] },
+          ME: { name: 'Metronom RE3', vehicle: 'metronom' },
         },
         roomRows: [
-          ['ME', 'ME', 'ME', 'ME', 'ME', 'HI', 'HI'],
-          ['ME', 'ME', 'ME', 'ME', 'ME', 'HI', 'HI'],
-          ['ZS', 'ZS', 'ZS', 'BH', 'BH', 'BH', 'BH'],
-          ['ZS', 'ZS', 'ZS', 'BH', 'BH', 'BH', 'BH'],
-          ['SP', 'SP', 'SP', 'BH', 'BH', 'BH', 'BH'],
-          ['SP', 'SP', 'SP', 'RB', 'RB', 'RB', 'RB'],
-          ['SP', 'SP', 'SP', 'RB', 'RB', 'RB', 'RB'],
+          ['SP', 'SP', 'SP', 'BH', 'BH', 'HI', 'HI'],
+          ['SP', 'SP', 'SP', 'BH', 'BH', 'HI', 'HI'],
+          ['SP', 'SP', 'SP', 'BH', 'BH', 'ZS', 'ZS'],
+          ['BH', 'BH', 'BH', 'BH', 'TR', 'ZS', 'ZS'],
+          ['BH', 'BH', 'BH', 'BH', 'TR', 'ZS', 'ZS'],
+          ['ME', 'ME', 'ME', 'ME', 'ME', 'ME', 'ZS'],
+          ['ME', 'ME', 'ME', 'ME', 'ME', 'ME', 'ZS'],
         ],
         objects: [
-          { r: 0, c: 0, type: 'fahrer_metronom', blocked: true },
-          { r: 0, c: 5, type: 'tresen', blocked: true },
-          { r: 1, c: 6, type: 'infotafel', blocked: true },
-          { r: 2, c: 1, type: 'infotafel', blocked: true },
+          { r: 0, c: 0, type: 'baum', blocked: true },
+          { r: 0, c: 4, type: 'automat', blocked: true },
+          { r: 1, c: 5, type: 'tresen', blocked: true },
+          { r: 2, c: 1, type: 'bank', blocked: false },
           { r: 2, c: 3, type: 'schliessfach', blocked: true },
-          { r: 2, c: 5, type: 'tresen', blocked: true },
-          { r: 3, c: 5, type: 'automat', blocked: true },
-          { r: 4, c: 1, type: 'baum', blocked: true },
-          { r: 4, c: 5, type: 'bank', blocked: false },
-          { r: 5, c: 0, type: 'baum', blocked: true },
-          { r: 5, c: 3, type: 'checkin', blocked: false },
-          { r: 6, c: 2, type: 'bank', blocked: false },
-          { r: 6, c: 6, type: 'fahrer_bus', blocked: true },
+          { r: 3, c: 1, type: 'tresen', blocked: true },
+          { r: 3, c: 5, type: 'infotafel', blocked: true },
+          { r: 4, c: 3, type: 'bank', blocked: false },
+          { r: 5, c: 0, type: 'fahrer_metronom', blocked: true },
+          { r: 5, c: 6, type: 'checkin', blocked: false },
         ],
         people: [
           { id: 'elmar', avatar: 'jan', name: 'Elmar', color: '#f2dc94', clue: 'Er war in der <strong>Bahnhofshalle</strong>, <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
-          { id: 'ines', avatar: 'doerte', name: 'Ines', color: '#decbb3', clue: 'Sie war im <strong>RegionalBus</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Elmar</strong>.' },
-          { id: 'heiner', avatar: 'kalle', name: 'Heiner', color: '#d5c5b2', clue: 'Er war zusammen mit <strong>Ines</strong> und stand <strong>neben</strong> einer <strong>Check-in-Säule</strong>.' },
-          { id: 'gunnar', avatar: 'torben', name: 'Gunnar', color: '#eed896', clue: 'Er stand <strong>neben</strong> einer <strong>Bank</strong>, aber <strong>nicht</strong> auf dem <strong>Salzstadt-Platz</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
-          { id: 'mareike', avatar: 'bente', name: 'Mareike', color: '#9bd9c8', clue: 'Sie war am <strong>ZOB-Steig</strong>, <strong>nicht neben</strong> einer <strong>Abfahrtstafel</strong>, und genau eine <strong>Zeile südlich</strong> von <strong>Elmar</strong>.' },
-          { id: 'solveig', avatar: 'anke', name: 'Solveig', color: '#e6b3be', clue: 'Sie war im <strong>Metronom RE3</strong>, genau eine <strong>Spalte westlich</strong> von <strong>Heiner</strong> und <strong>nördlich</strong> von <strong>Detlef</strong>.' },
+          { id: 'ines', avatar: 'doerte', name: 'Ines', color: '#decbb3', clue: 'Sie war auf der <strong>Treppe</strong> und genau eine <strong>Zeile südlich</strong> von <strong>Elmar</strong>.' },
+          { id: 'heiner', avatar: 'kalle', name: 'Heiner', color: '#d5c5b2', clue: 'Er war in der <strong>HVV-Info</strong>, <strong>neben</strong> einem <strong>Tresen</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Ines</strong>.' },
+          { id: 'gunnar', avatar: 'torben', name: 'Gunnar', color: '#eed896', clue: 'Er war auf dem <strong>Salzstadt-Platz</strong>, <strong>neben</strong> einer <strong>Bank</strong> und <strong>nicht neben</strong> einem <strong>Baum</strong>. Er war genau eine <strong>Spalte östlich</strong> von <strong>Elmar</strong>.' },
+          { id: 'mareike', avatar: 'bente', name: 'Mareike', color: '#9bd9c8', clue: 'Sie war am <strong>ZOB-Steig</strong>, <strong>nicht neben</strong> einer <strong>Abfahrtstafel</strong> und <strong>nicht neben</strong> einer <strong>Check-in-Säule</strong>. Sie war genau eine <strong>Zeile südlich</strong> von <strong>Gunnar</strong>.' },
+          { id: 'solveig', avatar: 'anke', name: 'Solveig', color: '#e6b3be', clue: 'Sie war im <strong>Metronom RE3</strong>, genau eine <strong>Spalte westlich</strong> von <strong>Ines</strong> und <strong>nördlich</strong> von <strong>Detlef</strong>.' },
           { id: 'detlef', avatar: 'fiete', name: 'Detlef', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Er war <strong>allein mit dem Mörder</strong>.' },
         ],
-        solution: { elmar: [2, 6], ines: [5, 5], heiner: [6, 3], gunnar: [4, 4], mareike: [3, 0], solveig: [0, 2], detlef: [1, 1] },
+        solution: { elmar: [3, 0], ines: [4, 4], heiner: [0, 5], gunnar: [1, 1], mareike: [2, 6], solveig: [5, 3], detlef: [6, 2] },
         murdererId: 'solveig',
       },
 
@@ -3008,48 +3255,52 @@
         diffLabel: 'Schwer',
         diffClass: 'diff-hard',
         title: 'Stellingen: Abpfiff am Volkspark-Shuttle',
-        story: 'Nach Spielende strömen Fans von S-Bahn Stellingen zum Stadion-Shuttle — doch an der Einlass-Kontrolle wird Ticket-Prüferin Monika tot entdeckt! Ohne einen einzigen Direkt-Anker musst du den Täter per Logik überführen.',
-        solvedText: 'Thies hatte ein Stadion-Kombiticket vom Vorjahr als gültigen HVV-Fahrausweis vorgezeigt. In der abgesperrten Einlass-Kontrolle war Monika allein mit ihm, als der Schwindel aufflog.',
+        story: 'Nach Spielende strömen Fans von der S-Bahn S3 über Brücke, Einlass-Kontrolle und Volkspark-Weg zum Stadion-Shuttle — da wird Ticket-Prüferin Monika tot entdeckt! Ohne einen einzigen Direkt-Anker musst du den Täter per Logik überführen.',
+        solvedText: 'Thies hatte ein Stadion-Kombiticket vom Vorjahr als gültigen HVV-Fahrausweis vorgezeigt. Als Monika ihn allein im wartenden Stadion-Shuttle neben dem Fahrerplatz überprüfte, eskalierte der Streit.',
         rooms: {
-          SS: { name: 'Stadion-Shuttle', vehicle: 'bus' },
+          SB: { name: 'S-Bahn S3', vehicle: 'sbahn_ext', labelCell: [0, 3] },
+          BS: { name: 'Bahnsteig S3', backdrop: 'platform_s3', labelCell: [1, 1] },
           TZ: { name: 'Ticket-Zone' },
-          BS: { name: 'Bahnsteig' },
+          TR: { name: 'Treppe', backdrop: 'stairs', labelCell: [2, 3] },
           EK: { name: 'Einlass-Kontrolle' },
           VW: { name: 'Volkspark-Weg' },
-          SB: { name: 'S-Bahn', vehicle: 'sbahn' },
+          SS: { name: 'Stadion-Shuttle', vehicle: 'bus' },
         },
         roomRows: [
-          ['SS', 'SS', 'SS', 'SS', 'TZ', 'TZ', 'TZ'],
-          ['SS', 'SS', 'SS', 'SS', 'TZ', 'TZ', 'TZ'],
-          ['BS', 'BS', 'BS', 'BS', 'EK', 'EK', 'EK'],
-          ['BS', 'BS', 'BS', 'BS', 'EK', 'EK', 'EK'],
-          ['VW', 'VW', 'VW', 'VW', 'EK', 'EK', 'EK'],
-          ['VW', 'VW', 'VW', 'SB', 'SB', 'SB', 'SB'],
-          ['VW', 'VW', 'VW', 'SB', 'SB', 'SB', 'SB'],
+          ['SB', 'SB', 'SB', 'SB', 'SB', 'SB', 'SB'],
+          ['BS', 'BS', 'BS', 'BS', 'BS', 'BS', 'BS'],
+          ['TZ', 'TZ', 'TZ', 'TR', 'EK', 'EK', 'EK'],
+          ['TZ', 'TZ', 'TZ', 'TR', 'EK', 'EK', 'EK'],
+          ['VW', 'VW', 'VW', 'VW', 'VW', 'SS', 'SS'],
+          ['VW', 'VW', 'VW', 'VW', 'VW', 'SS', 'SS'],
+          ['VW', 'VW', 'VW', 'VW', 'VW', 'SS', 'SS'],
         ],
         objects: [
-          { r: 0, c: 3, type: 'fahrer_bus', blocked: true },
-          { r: 0, c: 4, type: 'automat', blocked: true },
-          { r: 0, c: 5, type: 'tresen', blocked: true },
-          { r: 2, c: 0, type: 'infotafel', blocked: true },
-          { r: 2, c: 4, type: 'sperre', blocked: true },
-          { r: 3, c: 1, type: 'automat', blocked: true },
-          { r: 4, c: 2, type: 'baum', blocked: true },
-          { r: 4, c: 5, type: 'sperre', blocked: true },
-          { r: 5, c: 1, type: 'bank', blocked: false },
-          { r: 5, c: 3, type: 'fahrer_sbahn', blocked: true },
-          { r: 6, c: 5, type: 'checkin', blocked: false },
+          { r: 0, c: 0, type: 'gleissignal', blocked: true },
+          { r: 0, c: 6, type: 'gleissignal', blocked: true },
+          { r: 1, c: 0, type: 'infotafel', blocked: true },
+          { r: 1, c: 4, type: 'bank', blocked: false },
+          { r: 2, c: 2, type: 'tresen', blocked: true },
+          { r: 2, c: 6, type: 'sperre', blocked: true },
+          { r: 3, c: 0, type: 'automat', blocked: true },
+          { r: 3, c: 5, type: 'sperre', blocked: true },
+          { r: 4, c: 1, type: 'baum', blocked: true },
+          { r: 4, c: 5, type: 'fahrer_bus', blocked: true },
+          { r: 5, c: 3, type: 'bank', blocked: false },
+          { r: 6, c: 0, type: 'kiosk_theke', blocked: true },
+          { r: 6, c: 3, type: 'baum', blocked: true },
+          { r: 6, c: 6, type: 'checkin', blocked: false },
         ],
         people: [
-          { id: 'katrin', avatar: 'maike', name: 'Katrin', color: '#c6b7dc', clue: 'Sie stand <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
-          { id: 'wilma', avatar: 'wiebke', name: 'Wilma', color: '#b7dba2', clue: 'Sie war auf dem <strong>Bahnsteig</strong>, <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>, und genau eine <strong>Zeile südlich</strong> von <strong>Katrin</strong>.' },
-          { id: 'carsten', avatar: 'bo', name: 'Carsten', color: '#a6d4b5', clue: 'Er war im <strong>Stadion-Shuttle</strong>, <strong>nicht neben</strong> dem <strong>Fahrerplatz</strong>, und genau eine <strong>Spalte westlich</strong> von <strong>Wilma</strong>.' },
-          { id: 'birte', avatar: 'joerdis', name: 'Birte', color: '#a8cde6', clue: 'Sie war in der <strong>S-Bahn</strong>, <strong>nicht neben</strong> einer <strong>Check-in-Säule</strong>, und genau eine <strong>Spalte östlich</strong> von <strong>Wilma</strong>.' },
-          { id: 'jochen', avatar: 'marten', name: 'Jochen', color: '#e9c78f', clue: 'Er stand <strong>neben</strong> einer <strong>Bank</strong> und <strong>nicht neben</strong> einem <strong>Baum</strong>.' },
-          { id: 'thies', avatar: 'hannes', name: 'Thies', color: '#95d89e', clue: 'Er war in der <strong>Einlass-Kontrolle</strong>, <strong>nicht neben</strong> einer <strong>Kontroll-Sperre</strong>, genau eine <strong>Spalte östlich</strong> von <strong>Katrin</strong> und <strong>nördlich</strong> von <strong>Monika</strong>.' },
+          { id: 'katrin', avatar: 'maike', name: 'Katrin', color: '#c6b7dc', clue: 'Sie war in der <strong>Ticket-Zone</strong>, <strong>neben</strong> einem <strong>Tresen</strong> und <strong>nicht neben</strong> einem <strong>Ticketautomaten</strong>.' },
+          { id: 'birte', avatar: 'joerdis', name: 'Birte', color: '#a8cde6', clue: 'Sie war in der <strong>S-Bahn S3</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Katrin</strong>.' },
+          { id: 'wilma', avatar: 'wiebke', name: 'Wilma', color: '#b7dba2', clue: 'Sie war auf dem <strong>Bahnsteig S3</strong>, <strong>neben</strong> einer <strong>Bank</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Birte</strong>.' },
+          { id: 'jochen', avatar: 'marten', name: 'Jochen', color: '#e9c78f', clue: 'Er war in der <strong>Einlass-Kontrolle</strong>, <strong>neben</strong> einer <strong>Kontroll-Sperre</strong> und genau eine <strong>Spalte östlich</strong> von <strong>Wilma</strong>.' },
+          { id: 'carsten', avatar: 'bo', name: 'Carsten', color: '#a6d4b5', clue: 'Er war auf dem <strong>Volkspark-Weg</strong>, <strong>neben</strong> der <strong>Kiosk-Theke</strong> und genau eine <strong>Spalte westlich</strong> von <strong>Katrin</strong>.' },
+          { id: 'thies', avatar: 'hannes', name: 'Thies', color: '#95d89e', clue: 'Er war im <strong>Stadion-Shuttle</strong>, <strong>neben</strong> dem <strong>Fahrerplatz</strong> und <strong>nördlich</strong> von <strong>Monika</strong>.' },
           { id: 'monika', avatar: 'gesa', name: 'Monika', color: '#b4c5d6', isVictim: true, clue: '<strong>Das Opfer.</strong> Sie war <strong>allein mit dem Mörder</strong>.' },
         ],
-        solution: { katrin: [1, 5], wilma: [2, 2], carsten: [0, 1], birte: [6, 3], jochen: [5, 0], thies: [3, 6], monika: [4, 4] },
+        solution: { katrin: [2, 1], birte: [0, 2], wilma: [1, 3], jochen: [3, 4], carsten: [5, 0], thies: [4, 6], monika: [6, 5] },
         murdererId: 'thies',
       },
     ];
@@ -3099,6 +3350,7 @@
     }
 
     function roomLabelAnchor(puzzle, roomCode) {
+      if (puzzle.rooms[roomCode].labelCell) return puzzle.rooms[roomCode].labelCell;
       // Collect all cells in this room (top-to-bottom, left-to-right)
       const cells = [];
       for (let r = 0; r < 7; r++) {
@@ -3258,9 +3510,10 @@
     function buildBoardDOM(container, puzzle, placements, marks, interactive) {
       container.innerHTML = '';
 
-      // Render unified full-room vehicle SVGs behind the cells of each vehicle room
+      // Render unified full-room vehicle & architectural backdrop SVGs behind cells
       Object.entries(puzzle.rooms).forEach(([code, roomDef]) => {
-        if (!roomDef.vehicle) return;
+        const bgKind = roomDef.vehicle || roomDef.backdrop;
+        if (!bgKind) return;
         let minR = 7, maxR = -1, minC = 7, maxC = -1;
         for (let r = 0; r < 7; r++) {
           for (let c = 0; c < 7; c++) {
@@ -3280,7 +3533,7 @@
         bg.style.left = `${(minC / 7) * 100}%`;
         bg.style.width = `${(cols / 7) * 100}%`;
         bg.style.height = `${(rows / 7) * 100}%`;
-        bg.innerHTML = renderVehicleBackdropSVG(roomDef.vehicle, cols, rows);
+        bg.innerHTML = renderVehicleBackdropSVG(bgKind, cols, rows, minC);
         container.appendChild(bg);
       });
 
@@ -3304,7 +3557,7 @@
 
           const cell = document.createElement('div');
           const classes = ['cell', `room-${roomCode}`];
-          if (roomDef.vehicle) classes.push('is-vehicle');
+          if (roomDef.vehicle || roomDef.backdrop) classes.push('is-vehicle');
           if (obj && obj.blocked) classes.push('blocked');
           if (person) classes.push('has-token');
 
@@ -3596,7 +3849,7 @@
           </div>
           <p class="print-story">${puzzle.story}</p>
           <div class="print-rules">
-            <strong>Regeln:</strong> Platziere alle 7 Personen (genau 1 pro Zeile &amp; 1 pro Spalte). Das Opfer war <strong>allein mit dem Mörder</strong> (genau 2 Personen im selben Bereich). „neben“ = N/S/O/W (nicht diagonal). Auf <strong>Bank</strong> &amp; <strong>Check-in-Säule</strong> kann jemand stehen; Felder mit <strong>✕</strong>-Punkt (Automat, Tresen, Baum, Fahrerplatz, Poller, Sperre, Schließfach, Infotafel, Dom-Bude, Baustelle) sind blockiert.
+            <strong>Regeln:</strong> Platziere alle 7 Personen (genau 1 pro Zeile &amp; 1 pro Spalte). Das Opfer war <strong>allein mit dem Mörder</strong> (genau 2 Personen im selben Bereich). „neben“ = N/S/O/W (nicht diagonal). Auf <strong>Bank</strong>, <strong>Stuhl</strong> &amp; <strong>Check-in-Säule</strong> kann jemand stehen; Felder mit <strong>✕</strong>-Punkt sind blockiert.
           </div>
           <div class="print-board-wrap">
             <div class="compass-grid">
