@@ -1,0 +1,32 @@
+{
+  "name": "HVV ÖPNV Hamburg",
+  "description": "Austauschbares Elemente-Set für Hamburger ÖPNV-Murdokus (Begehbar vs. Blockiert inkl. Hinweis-Aliassen).",
+  "elements": {
+    "bank":            { "blocked": false, "aliases": ["Bank", "Sitzbank"] },
+    "stuhl":           { "blocked": false, "aliases": ["Stuhl"] },
+    "automat":         { "blocked": true,  "aliases": ["Ticketautomat", "Ticketautomaten", "Fahrkartenautomat"] },
+    "checkin":         { "blocked": true,  "aliases": ["Check-in-Säule"] },
+    "tresen":          { "blocked": true,  "aliases": ["Tresen", "Service-Tresen"] },
+    "infotafel":       { "blocked": true,  "aliases": ["Abfahrtstafel", "Infotafel"] },
+    "baum":            { "blocked": true,  "aliases": ["Baum"] },
+    "poller":          { "blocked": true,  "aliases": ["Poller"] },
+    "sperre":          { "blocked": true,  "aliases": ["Kontroll-Sperre", "Sperre"] },
+    "schliessfach":    { "blocked": true,  "aliases": ["Schließfach", "Schließfächer"] },
+    "fahrer_bus":      { "blocked": true,  "aliases": ["Fahrerplatz", "Bus-Fahrerplatz"] },
+    "fahrer_ubahn":    { "blocked": true,  "aliases": ["Führerstand", "U-Bahn-Führerstand"] },
+    "fahrer_sbahn":    { "blocked": true,  "aliases": ["Führerstand", "S-Bahn-Führerstand"] },
+    "fahrer_metronom": { "blocked": true,  "aliases": ["Führerstand", "Metronom-Führerstand"] },
+    "steuer_faehre":   { "blocked": true,  "aliases": ["Steuerstand", "Fähren-Steuerstand"] },
+    "dienstpult":      { "blocked": true,  "aliases": ["Dienstpult"] },
+    "kaffeetisch":     { "blocked": true,  "aliases": ["Kaffeetisch"] },
+    "kiosk_theke":     { "blocked": true,  "aliases": ["Kiosk-Theke"] },
+    "kiosk_regal":     { "blocked": true,  "aliases": ["Kiosk-Regal"] },
+    "u3_saeule":       { "blocked": true,  "aliases": ["U3-Säule"] },
+    "tunnel":          { "blocked": true,  "aliases": ["Tunnelportal", "Tunnel"] },
+    "gleissignal":     { "blocked": true,  "aliases": ["Gleissignal"] },
+    "dombude":         { "blocked": true,  "aliases": ["Dom-Bude"] },
+    "baustelle":       { "blocked": true,  "aliases": ["Baustellen-Bake"] },
+    "wasser":          { "blocked": true,  "aliases": ["Wasser", "Isebekkanal", "Kanal"] },
+    "gleisbruecke":    { "blocked": true,  "aliases": ["Gleisbrücke", "Brücke", "Viadukt"] }
+  }
+}
